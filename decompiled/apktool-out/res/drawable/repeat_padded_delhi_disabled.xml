@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<layer-list
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:gravity="fill" android:height="22.0dp" android:width="22.0dp" android:top="3.0dp" android:bottom="3.0dp">
-        <bitmap android:src="@null" android:tint="?colorControlNormal" android:alpha="@dimen/disabled_icon_alpha" />
-    </item>
-</layer-list>

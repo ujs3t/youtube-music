@@ -1,6 +1,0 @@
-.class public interface abstract Lfit;
-.super Ljava/lang/Object;
-.source "PG"
-
-# interfaces
-.implements Lfud;

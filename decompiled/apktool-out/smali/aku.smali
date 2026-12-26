@@ -1,8 +1,0 @@
-.class public interface abstract Laku;
-.super Ljava/lang/Object;
-.source "PG"
-
-
-# virtual methods
-.method public abstract a(Laks;)Ljava/lang/Object;
-.end method

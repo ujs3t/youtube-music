@@ -1,8 +1,0 @@
-.class public interface abstract Lagsm;
-.super Ljava/lang/Object;
-.source "PG"
-
-
-# virtual methods
-.method public abstract t()Lada;
-.end method

@@ -1,9 +1,0 @@
-package defpackage;
-
-import android.content.ContentProviderClient;
-
-/* compiled from: PG */
-/* loaded from: classes4.dex */
-public interface agno {
-    Object a(ContentProviderClient contentProviderClient);
-}

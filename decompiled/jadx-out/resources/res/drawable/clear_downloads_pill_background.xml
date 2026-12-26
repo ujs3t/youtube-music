@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/yt_sys_color_baseline_dark_default_additive_background">
-    <item>
-        <shape android:shape="rectangle">
-            <corners android:radius="@dimen/settings_clear_downloads_pill_corner_radius"/>
-            <solid android:color="@color/yt_sys_color_baseline_mobile_dark_default_raised_background"/>
-        </shape>
-    </item>
-</ripple>

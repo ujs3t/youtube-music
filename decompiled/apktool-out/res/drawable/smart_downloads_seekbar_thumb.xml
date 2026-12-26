@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<shape android:shape="oval"
-  xmlns:android="http://schemas.android.com/apk/res/android">
-    <size android:height="@dimen/settings_smart_downloads_seekbar_thumb_size" android:width="@dimen/settings_smart_downloads_seekbar_thumb_size" />
-    <solid android:color="@color/yt_sys_color_baseline_dark_static_brand_black" />
-    <stroke android:width="@dimen/settings_smart_downloads_seekbar_thumb_stroke_width" android:color="@color/yt_sys_color_baseline_dark_static_brand_white" />
-</shape>
