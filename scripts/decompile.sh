@@ -69,12 +69,12 @@ else
   echo "WARN: 'jadx' not found — skipping Java decompilation."
 fi
 
-step "5/6  REA — class inventory (names containing 'music')"
+step "5/6  REA — complete class inventory"
 if have rea && have java && [ -f "$PROVIDER_JAR" ]; then
   export REA_JADX_MCP_JAR="$PROVIDER_JAR"
   if ! bash "$ROOT/scripts/run-rea.sh" \
     "$WORK/rea-classes.json" "$WORK/rea-classes.log" \
-    search-android-classes "$BASE_APK" "music"; then
+    search-android-classes "$BASE_APK" ""; then
     echo "WARN: REA class search failed (see above)." >&2
   fi
 else

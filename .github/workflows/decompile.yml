@@ -166,12 +166,12 @@ jobs:
           echo "----- jadx output -----"
           find decompiled/jadx-out -maxdepth 3 -type d -print | sed -n '1,30p'
 
-      - name: REA — class inventory (music package)
+      - name: REA — complete class inventory
         run: |
           set -euo pipefail
           BASE_APK="$(pwd)/$(find work -maxdepth 2 -name 'base.apk' | head -1)"
           bash scripts/run-rea.sh "$PWD/work/rea-classes.json" "$PWD/work/rea-classes.log" \
-            search-android-classes "$BASE_APK" "music"
+            search-android-classes "$BASE_APK" ""
           ls -lh work/
 
       - name: androguard — static analysis report

@@ -21,6 +21,16 @@
 - SHA-256 لـ`base.apk`: `fa412d99a5736607d759de3fe557d98c830a584281371507240c55a1f9ac8082`.
 - تقرير androguard المحلي طابق الهوية والعدد: 38,092 كلاس، 35 صلاحية، 23 Activity و25 Service.
 - نجح `inspect-android-package` عبر REA 6.7.0 في run `51991094865` باستخدام `REA_JADX_HEAP_MIB=4096` و`REA_JADX_OPERATION_TIMEOUT_MS=600000`.
+- نجحت عمليات `inspect-android-class` و`inspect-android-method` (`onCreate`) و`trace-android-references` على `MusicActivity` في التشغيلات `51992624178` و`51992627153` و`51992630032`.
+- اكتمل الفكّ والنشر في run `51991550668`، وأنتج 36,260 ملف Java و41,102 ملفاً في `apktool-out`.
+- نجحت إعادة البناء والتوقيع والتحقق بـ`apksigner` في run `51992316552` (Artifact: `rebuilt-apk`).
+
+### اختلاف العدّادات والقيود
+
+- الخام DEX يحتوي **38,092 تعريف كلاس فريداً** عبر الستة ملفات، بينما يسجّل نموذج JADX داخل REA **36,277**. الرقم الأول هو عدد تعريفات DEX الفعلية؛ الثاني هو نموذج الأداة ولا يجب خلطهما.
+- المانيفست وandroguard يسجّلان 35 صلاحية. قائمة REA normalized تضيف `android.permission.RECORD_AUDIO` كمؤشر مشتق من الموفّر، لكنها غير موجودة في المانيفست المفكّك؛ لذلك لم تُحسب ضمن صلاحيات المانيفست.
+- أنهى jadx بعملية خروج `1` بسبب **51 خطأ فكّ**، مع إنتاج 36,260 ملف Java. السجل محفوظ في `evidence/jadx.log`؛ استخدم smali في `apktool-out` للكلاسات التي فشل تمثيل Java لها.
+- التحقق هنا Static فقط: لم يُثبّت التطبيق أو يُشغَّل، وREA لم يتحقّق من التوقيع الأصلي (`signature_verification: not_performed`).
 
 ## Bundle layout
 
