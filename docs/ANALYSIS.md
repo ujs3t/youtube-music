@@ -10,7 +10,7 @@
 | Version | 9.51.51 (versionCode 95151240) |
 | Bundle | `YouTube.Music_9.51.51.apks` (Release: `hahahhaha`) |
 | Package | `com.google.android.apps.youtube.music` |
-| Min / Target SDK | 32 (Android 12) / 37 (Android 16) |
+| Min / Target SDK | API 32 / API 37 |
 | Main activity | `com.google.android.apps.youtube.music.activities.MusicActivity` |
 | DEX files | 6 — 38,092 classes, ~194k methods |
 | Native libs | 24 × `.so` (arm64-v8a only) |
@@ -22,12 +22,12 @@
 - تقرير androguard المحلي طابق الهوية والعدد: 38,092 كلاس، 35 صلاحية، 23 Activity و25 Service.
 - نجح `inspect-android-package` عبر REA 6.7.0 في run `51991094865` باستخدام `REA_JADX_HEAP_MIB=4096` و`REA_JADX_OPERATION_TIMEOUT_MS=600000`.
 - نجحت عمليات `inspect-android-class` و`inspect-android-method` (`onCreate`) و`trace-android-references` على `MusicActivity` في التشغيلات `51992624178` و`51992627153` و`51992630032`.
-- اكتمل الفكّ والنشر في run `51991550668`، وأنتج 36,260 ملف Java و41,102 ملفاً في `apktool-out`.
+- اكتمل تحقّق الفكّ والنشر في run `51992831090` خلال 3m14s، وأنتج 36,260 ملف Java و41,102 ملفاً في `apktool-out`، مع فهرسي REA وDEX الكاملين.
 - نجحت إعادة البناء والتوقيع والتحقق بـ`apksigner` في run `51992316552` (Artifact: `rebuilt-apk`).
 
 ### اختلاف العدّادات والقيود
 
-- الخام DEX يحتوي **38,092 تعريف كلاس فريداً** عبر الستة ملفات، بينما يسجّل نموذج JADX داخل REA **36,277**. الرقم الأول هو عدد تعريفات DEX الفعلية؛ الثاني هو نموذج الأداة ولا يجب خلطهما.
+- الخام DEX يحتوي **38,092 تعريف كلاس فريداً** عبر الستة ملفات، بينما يسجّل نموذج JADX داخل REA **36,277**. نطاق REA هو `top_level`. بعد توحيد بادئة `defpackage.` أصبح التقاطع 36,238 اسماً؛ هناك 39 اسماً مختلفاً/مولّداً في Jadx و1,854 تعريفاً خاماً لا يظهر بالاسم نفسه في نطاق REA. لذلك الفرق ليس دليلاً منفرداً على ملفات مفقودة.
 - المانيفست وandroguard يسجّلان 35 صلاحية. قائمة REA normalized تضيف `android.permission.RECORD_AUDIO` كمؤشر مشتق من الموفّر، لكنها غير موجودة في المانيفست المفكّك؛ لذلك لم تُحسب ضمن صلاحيات المانيفست.
 - أنهى jadx بعملية خروج `1` بسبب **51 خطأ فكّ**، مع إنتاج 36,260 ملف Java. السجل محفوظ في `evidence/jadx.log`؛ استخدم smali في `apktool-out` للكلاسات التي فشل تمثيل Java لها.
 - التحقق هنا Static فقط: لم يُثبّت التطبيق أو يُشغَّل، وREA لم يتحقّق من التوقيع الأصلي (`signature_verification: not_performed`).
@@ -38,8 +38,7 @@
 YouTube.Music_9.51.51.apks (80 MB total)
 ├── base.apk (80 MB)            <- الكود والموارد الأساسية
 ├── split_config.ar.apk (249 KB)    <- تقسيم اللغة العربية
-├── split_config.xhdpi.apk (433 KB) <- تقسيم كثافة الشاشة
-└── bundletool-all.json         <- بيانات الـ bundle
+└── split_config.xhdpi.apk (433 KB) <- تقسيم كثافة الشاشة
 ```
 
 ## Decompilation output (branch: `decompiled`)
@@ -49,8 +48,8 @@ YouTube.Music_9.51.51.apks (80 MB total)
 | `apks/base.apk` | 80 MB | الـ APK الأساسي (arm64-v8a) |
 | `apktool-out/` | smali ×6 + res + assets + lib | موارد ومانيفست مفكّكة (قابلة لإعادة البناء) |
 | `jadx-out/` | 36,260 ملف Java | كود Java مفكّك من DEX |
-| `evidence/` | REA Evidence JSON | أدلة التحليل الثابت |
-| `summary/` | androguard JSON + SUMMARY.md | تقرير الحزمة والمكوّنات |
+| `evidence/` | REA Evidence JSON + jadx.log | الحزمة وفهرس REA الكامل بنطاق `top_level` |
+| `summary/` | androguard JSON + SUMMARY.md | تقرير الحزمة وفهرس DEX الخام الكامل (38,092) |
 
 ## Findings
 

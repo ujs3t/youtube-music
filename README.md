@@ -135,7 +135,8 @@ tools/venv/bin/python scripts/analyze.py work/base.apk --class com.example.SomeC
 - الإصدار: `9.51.51` و`versionCode 95151240`
 - Min/Target SDK: `32 / 37`
 - النشاط الرئيسي: `MusicActivity`
-- 6 ملفات DEX تحتوي 38,092 تعريف كلاس فريداً؛ نموذج JADX داخل REA يسجّل 36,277 كلاس (عدّادان مختلفان).
+- 6 ملفات DEX تحتوي 38,092 تعريف كلاس فريداً؛ نموذج JADX داخل REA يسجّل 36,277 كلاس بنطاق `top_level` (عدّادان مختلفان).
+- الفهرسان الكاملان محفوظان في `evidence/rea-classes.json` و`summary/androguard-report.json` (`class_inventory`).
 - أنتج jadx عدد 36,260 ملف Java مع 51 خطأ فكّ؛ التفاصيل في `evidence/jadx.log`، وsmali الكامل متاح كمرجع بديل.
 - تم اختبار إعادة البناء والتوقيع بنجاح في run `51992316552`؛ الناتج Artifact باسم `rebuilt-apk`.
 - التفاصيل الموثّقة في `docs/ANALYSIS.md` و`summary/androguard-report.json` على فرع البيانات.
