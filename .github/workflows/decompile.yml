@@ -35,6 +35,8 @@ permissions:
 env:
   APKS_NAME: "YouTube.Music_9.51.51.apks"
   RELEASE_TAG: ${{ inputs.release_tag || 'hahahhaha' }}
+  REA_JADX_HEAP_MIB: "4096"
+  REA_JADX_OPERATION_TIMEOUT_MS: "600000"
 
 jobs:
   decompile:
@@ -80,10 +82,8 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install REA (reverse-engineer-anything)
-        run: |
-          npm install -g rea-agents@4.1.0
-          rea --version
+      - name: Install REA + its Android/JADX provider
+        run: bash scripts/setup-rea.sh
 
       - name: Install apktool
         run: |
@@ -124,12 +124,10 @@ jobs:
       - name: REA — inspect the base package
         run: |
           set -euo pipefail
-          BASE_APK="$(find work -maxdepth 2 -name 'base.apk' | head -1)"
+          BASE_APK="$(pwd)/$(find work -maxdepth 2 -name 'base.apk' | head -1)"
           echo "Base APK: $BASE_APK"
-          rea inspect-android-package "$BASE_APK" \
-            --detail summary \
-            --evidence_output work/rea-package-evidence.json \
-            --view '{"kind":"android","facet":"components"}' || true
+          bash scripts/run-rea.sh "$PWD/work/rea-package.json" "$PWD/work/rea-package.log" \
+            inspect-android-package "$BASE_APK"
           ls -lh work/
 
       - name: apktool — decode resources & manifest
@@ -143,24 +141,44 @@ jobs:
       - name: jadx — decompile DEX to Java
         run: |
           set -euo pipefail
-          BASE_APK="$(find work -maxdepth 2 -name 'base.apk' | head -1)"
-          jadx --show-bad-code -d decompiled/jadx-out "$BASE_APK" || true
+          BASE_APK="$(find work -maxdepth 2 -name 'base.apk' -print -quit)"
+          echo "----- resources before jadx -----"
+          free -h
+          ps -eo pid,ppid,rss,comm --sort=-rss | head -12 || true
+          set +e
+          jadx --show-bad-code -d decompiled/jadx-out "$BASE_APK" > work/jadx.log 2>&1
+          JADX_STATUS=$?
+          set -e
+          tail -80 work/jadx.log
+          JAVA_COUNT=0
+          if [ -d decompiled/jadx-out ]; then
+            JAVA_COUNT="$(find decompiled/jadx-out -name '*.java' -type f | wc -l)"
+          fi
+          echo "jadx exit: $JADX_STATUS; Java files: $JAVA_COUNT"
+          if [ "$JAVA_COUNT" -eq 0 ]; then
+            ERROR_TEXT="$(tail -20 work/jadx.log | tr '\n' ' ' | cut -c1-1500)"
+            echo "::error::jadx produced no Java files (exit $JADX_STATUS): $ERROR_TEXT"
+            exit 1
+          fi
+          if [ "$JADX_STATUS" -ne 0 ]; then
+            echo "::warning::jadx exited $JADX_STATUS but produced $JAVA_COUNT Java files; retained output for review."
+          fi
           echo "----- jadx output -----"
-          find decompiled/jadx-out -maxdepth 3 -type d | head -30
-          echo "Java files: $(find decompiled/jadx-out -name '*.java' | wc -l)"
+          find decompiled/jadx-out -maxdepth 3 -type d -print | sed -n '1,30p'
 
-      - name: REA — class inventory (first page)
+      - name: REA — complete class inventory
         run: |
           set -euo pipefail
-          BASE_APK="$(find work -maxdepth 2 -name 'base.apk' | head -1)"
-          rea search-android-classes "$BASE_APK" --limit 50 \
-            --evidence_output work/rea-classes-evidence.json || true
+          BASE_APK="$(pwd)/$(find work -maxdepth 2 -name 'base.apk' | head -1)"
+          bash scripts/run-rea.sh "$PWD/work/rea-classes.json" "$PWD/work/rea-classes.log" \
+            search-android-classes "$BASE_APK" ""
+          ls -lh work/
 
       - name: androguard — static analysis report
         run: |
           set -euo pipefail
           BASE_APK="$(find work -maxdepth 2 -name 'base.apk' | head -1)"
-          python scripts/analyze.py "$BASE_APK" --out work/androguard-report.json || true
+          python scripts/analyze.py "$BASE_APK" --out work/androguard-report.json
           ls -lh work/
 
       - name: Publish results to the decompiled branch
@@ -171,22 +189,36 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # Switch to (or create) the decompiled branch, keeping history.
+          # Use a separate worktree: checking out the data branch in the
+          # workspace could overwrite this run's freshly generated files.
+          PUBLISH_DIR="$RUNNER_TEMP/publish"
           git fetch origin decompiled 2>/dev/null || true
           if git rev-parse --verify origin/decompiled >/dev/null 2>&1; then
-            git checkout -B decompiled origin/decompiled
+            git worktree add --force -B decompiled "$PUBLISH_DIR" origin/decompiled
           else
-            git checkout -b decompiled
+            git worktree add --force -b decompiled "$PUBLISH_DIR" HEAD
           fi
+          cd "$PUBLISH_DIR"
 
-          # Clean previous data, then copy fresh results.
-          rm -rf apks evidence summary apktool-out jadx-out
+          # Keep the data branch self-contained and prevent stale documentation
+          # or workflows from surviving beside freshly generated outputs.
+          rm -rf docs scripts .github/workflows
+          cp -r "$GITHUB_WORKSPACE/docs" ./docs
+          cp -r "$GITHUB_WORKSPACE/scripts" ./scripts
+          mkdir -p .github
+          cp -r "$GITHUB_WORKSPACE/.github/workflows" ./.github/workflows
+          cp "$GITHUB_WORKSPACE/README.md" "$GITHUB_WORKSPACE/.gitignore" ./
+
+          # Remove stale outputs and duplicates from earlier publish runs.
+          rm -rf apks evidence summary apktool-out jadx-out work decompiled
           mkdir -p apks evidence summary
-          cp work/*.apk apks/ 2>/dev/null || true
-          cp work/*-evidence.json evidence/ 2>/dev/null || true
-          cp work/androguard-report.json summary/ 2>/dev/null || true
-          cp -r decompiled/apktool-out ./apktool-out
-          cp -r decompiled/jadx-out ./jadx-out
+          cp "$GITHUB_WORKSPACE"/work/*.apk apks/
+          cp "$GITHUB_WORKSPACE"/work/rea-*.json evidence/
+          cp "$GITHUB_WORKSPACE"/work/rea-*.log evidence/
+          cp "$GITHUB_WORKSPACE/work/jadx.log" evidence/
+          cp "$GITHUB_WORKSPACE/work/androguard-report.json" summary/
+          cp -r "$GITHUB_WORKSPACE/decompiled/apktool-out" ./apktool-out
+          cp -r "$GITHUB_WORKSPACE/decompiled/jadx-out" ./jadx-out
 
           {
             echo "# Decompilation summary — YouTube Music 9.51.51"
@@ -197,6 +229,9 @@ jobs:
             echo "## Split APKs"
             ls -lh apks/
             echo
+            echo "## REA evidence"
+            ls -lh evidence/
+            echo
             echo "## apktool-out (top level)"
             ls apktool-out/
             echo
@@ -205,7 +240,9 @@ jobs:
             echo "Total files: $(find jadx-out -type f | wc -l)"
           } > summary/SUMMARY.md
 
-          git add -A
+          # -f bypasses .gitignore on this data-only worktree. The separate
+          # directory ensures generated work/ and decompiled/ are not re-added.
+          git add -f -A
           if git diff --cached --quiet; then
             echo "No changes to publish."
           else
@@ -225,7 +262,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rea-evidence
-          path: work/*-evidence.json
+          path: |
+            work/rea-*.json
+            work/rea-*.log
           retention-days: 90
 
       - name: Upload split APKs

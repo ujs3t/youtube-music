@@ -26,17 +26,13 @@ public final class ayom {
     private final Object b;
 
     public ayom(KeyStore keyStore) {
-        X509TrustManagerExtensions createTrustManager;
         this.a = new HashSet();
-        createTrustManager = X509Util.createTrustManager(keyStore);
-        this.b = createTrustManager;
+        this.b = X509Util.createTrustManager(keyStore);
     }
 
     /* JADX WARN: Type inference failed for: r12v9, types: [java.lang.Object, java.util.Set] */
     public final AndroidCertVerifyResult a(byte[][] bArr, String str, String str2, byte[] bArr2, byte[] bArr3) {
         int length;
-        List checkServerTrustedIgnoringRuntimeException;
-        String hashPrincipal;
         if (bArr == null || (length = bArr.length) == 0 || bArr[0] == null) {
             throw new IllegalArgumentException("Expected non-null and non-empty certificate chain passed as |certChain|. |certChain|=".concat(String.valueOf(Arrays.deepToString(bArr))));
         }
@@ -62,7 +58,7 @@ public final class ayom {
                     return new AndroidCertVerifyResult(-1);
                 }
                 try {
-                    checkServerTrustedIgnoringRuntimeException = X509Util.checkServerTrustedIgnoringRuntimeException((X509TrustManagerExtensions) obj, x509CertificateArr, str, str2, bArr2, bArr3);
+                    List checkServerTrustedIgnoringRuntimeException = X509Util.checkServerTrustedIgnoringRuntimeException((X509TrustManagerExtensions) obj, x509CertificateArr, str, str2, bArr2, bArr3);
                     if (checkServerTrustedIgnoringRuntimeException.size() > 0) {
                         X509Certificate x509Certificate = (X509Certificate) checkServerTrustedIgnoringRuntimeException.get(checkServerTrustedIgnoringRuntimeException.size() - 1);
                         KeyStore keyStore = ayoq.a().b;
@@ -70,7 +66,7 @@ public final class ayom {
                             Pair pair = new Pair(x509Certificate.getSubjectX500Principal(), x509Certificate.getPublicKey());
                             ?? r12 = this.a;
                             if (!r12.contains(pair)) {
-                                hashPrincipal = X509Util.hashPrincipal(x509Certificate.getSubjectX500Principal());
+                                String hashPrincipal = X509Util.hashPrincipal(x509Certificate.getSubjectX500Principal());
                                 int i2 = 0;
                                 while (true) {
                                     String str3 = hashPrincipal + '.' + i2;

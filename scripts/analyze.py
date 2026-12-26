@@ -1,19 +1,15 @@
 #!/usr/bin/env python3
-"""
-analyze.py — Static analysis of an APK with androguard (no Java required).
+"""Static APK/DEX analysis with androguard (no Java or XREF build required).
 
 Usage:
     tools/venv/bin/python scripts/analyze.py <base.apk> [--out report.json]
     tools/venv/bin/python scripts/analyze.py <base.apk> --class com.example.Foo
     tools/venv/bin/python scripts/analyze.py <base.apk> --search music
+    tools/venv/bin/python scripts/analyze.py <base.apk> --search ''
 
-Outputs a JSON report with:
-    - package identity (name, version, SDK levels)
-    - permissions, activities, services, receivers, providers
-    - DEX class/method counts and the top packages
-    - native libraries (.so) found in the APK
-    - interesting strings (URLs, API endpoints)
-    - optionally: decompiled pseudo-Java for one class (--class)
+The JSON report contains package identity, permissions, components, per-DEX
+counts, the complete raw DEX class inventory, native libraries, URLs and API
+hints. --no-class-inventory omits only the large class_inventory array.
 """
 
 import argparse
@@ -24,19 +20,43 @@ import zipfile
 from collections import Counter
 from pathlib import Path
 
-from androguard.misc import AnalyzeAPK
+from androguard.core.apk import APK
 from androguard.core.dex import DEX
+from androguard.misc import AnalyzeAPK
+from loguru import logger
 
+# Direct parsing does not need androguard's very verbose DEBUG stream.
+logger.disable("androguard")
 
 URL_RE = re.compile(r"https?://[^\s\"'<>\\]+")
 API_HINT_RE = re.compile(
     r"(youtube|googleapis|gstatic|music\.youtube|oauth|api[_-]?key|token)",
     re.IGNORECASE,
 )
+DEX_NAME_RE = re.compile(r"classes(?:\d+)?\.dex")
 
 
-def analyze_apk(path: str) -> dict:
-    a, d, dx = AnalyzeAPK(path)
+def _dex_index(name: str) -> int:
+    match = re.search(r"\d+", name)
+    return int(match.group()) if match else 1
+
+
+def load_dex_files(path: str) -> list[tuple[str, DEX]]:
+    """Load classes*.dex directly, without AnalyzeAPK's expensive XREF graph."""
+    loaded = []
+    with zipfile.ZipFile(path) as zf:
+        names = sorted(
+            (name for name in zf.namelist() if DEX_NAME_RE.fullmatch(name)),
+            key=_dex_index,
+        )
+        for name in names:
+            loaded.append((name, DEX(zf.read(name))))
+    return loaded
+
+
+def analyze_apk(path: str, include_class_inventory: bool = True) -> dict:
+    a = APK(path)
+    dex_files = load_dex_files(path)
 
     report = {
         "file": str(path),
@@ -57,49 +77,53 @@ def analyze_apk(path: str) -> dict:
         "api_hints": [],
     }
 
-    # ---- DEX inventory -------------------------------------------------
     all_classes = []
-    for dex in d:
+    for name, dex in dex_files:
         classes = dex.get_classes()
         all_classes.extend(c.get_name() for c in classes)
         report["dex_files"].append(
             {
+                "file": name,
                 "classes": len(classes),
                 "methods": sum(len(c.get_methods()) for c in classes),
                 "strings": len(dex.get_strings()),
             }
         )
+
+    unique_classes = set(all_classes)
     report["total_classes"] = len(all_classes)
-    top_packages = Counter(
+    report["unique_classes"] = len(unique_classes)
+    report["duplicate_class_definitions"] = len(all_classes) - len(unique_classes)
+    if include_class_inventory:
+        report["class_inventory"] = sorted(all_classes)
+    report["top_packages"] = Counter(
         ".".join(name.strip("L;").split("/")[:3]) for name in all_classes
-    )
-    report["top_packages"] = top_packages.most_common(25)
+    ).most_common(25)
 
-    # ---- Native libraries ----------------------------------------------
     with zipfile.ZipFile(path) as zf:
-        for name in zf.namelist():
-            if name.endswith(".so"):
-                report["native_libraries"].append(name)
+        report["native_libraries"] = sorted(
+            name for name in zf.namelist() if name.endswith(".so")
+        )
 
-    # ---- Strings: URLs + API hints --------------------------------------
     seen_urls = set()
-    for dex in d:
-        for s in dex.get_strings():
-            for m in URL_RE.findall(s):
-                seen_urls.add(m.rstrip(".,)"))
-            if len(s) < 300 and API_HINT_RE.search(s) and "://" not in s:
-                report["api_hints"].append(s)
+    for _, dex in dex_files:
+        for value in dex.get_strings():
+            for match in URL_RE.findall(value):
+                seen_urls.add(match.rstrip(".,)"))
+            if len(value) < 300 and API_HINT_RE.search(value) and "://" not in value:
+                report["api_hints"].append(value)
     report["urls"] = sorted(seen_urls)[:200]
     report["api_hints"] = sorted(set(report["api_hints"]))[:200]
-
     return report
 
 
 def decompile_class(path: str, class_name: str) -> str:
-    """Return androguard pseudo-Java for one class (best effort)."""
-    _, d, _ = AnalyzeAPK(path)
+    """Return androguard pseudo-Java for one class (best effort, slower)."""
+    # DAD needs the analysis session attached by AnalyzeAPK; direct DEX parsing
+    # is intentionally used everywhere else to avoid building the XREF graph.
+    _, dex_files, _ = AnalyzeAPK(path)
     wanted = class_name if class_name.startswith("L") else f"L{class_name.replace('.', '/')};"
-    for dex in d:
+    for dex in dex_files:
         for cls in dex.get_classes():
             if cls.get_name() == wanted:
                 return cls.get_source()
@@ -107,10 +131,9 @@ def decompile_class(path: str, class_name: str) -> str:
 
 
 def search_classes(path: str, query: str) -> list:
-    _, d, _ = AnalyzeAPK(path)
     out = []
     q = query.lower()
-    for dex in d:
+    for _, dex in load_dex_files(path):
         for cls in dex.get_classes():
             if q in cls.get_name().lower():
                 out.append(cls.get_name())
@@ -122,7 +145,12 @@ def main() -> int:
     ap.add_argument("apk", help="Path to base.apk")
     ap.add_argument("--out", default=None, help="Write JSON report to this file")
     ap.add_argument("--class", dest="cls", default=None, help="Decompile one class")
-    ap.add_argument("--search", default=None, help="Search class names")
+    ap.add_argument("--search", default=None, help="Search class names; empty lists all")
+    ap.add_argument(
+        "--no-class-inventory",
+        action="store_true",
+        help="Omit the full class_inventory array from the JSON report",
+    )
     args = ap.parse_args()
 
     if not Path(args.apk).is_file():
@@ -133,16 +161,18 @@ def main() -> int:
         print(decompile_class(args.apk, args.cls))
         return 0
 
-    if args.search:
+    if args.search is not None:
         for name in search_classes(args.apk, args.search):
             print(name)
         return 0
 
-    report = analyze_apk(args.apk)
+    report = analyze_apk(args.apk, include_class_inventory=not args.no_class_inventory)
     text = json.dumps(report, indent=2, ensure_ascii=False)
     if args.out:
-        Path(args.out).write_text(text, encoding="utf-8")
-        print(f"Report written to {args.out}")
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+        print(f"Report written to {out}")
     else:
         print(text)
     return 0

@@ -93,6 +93,7 @@ public class TabbedView extends jnh implements agfq {
         this.e = new ArrayList();
         this.f = new ArrayList();
         setOrientation(1);
+        byte[] bArr = null;
         if (B()) {
             tabLayout = (TabLayout) LayoutInflater.from(this.k).inflate(R.layout.scrollable_tab_layout, (ViewGroup) null);
         } else {
@@ -108,7 +109,7 @@ public class TabbedView extends jnh implements agfq {
         LayoutInflater.from(context).inflate(R.layout.toolbar_divider, this);
         this.c = findViewById(R.id.toolbar_divider);
         this.p = new gfa(this.c);
-        this.a.l(new icm(this, null));
+        this.a.l(new icm(this, bArr));
         addView(this.a.b(), new LinearLayout.LayoutParams(-1, -1));
         z(tabLayout);
     }

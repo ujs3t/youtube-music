@@ -1,15 +1,8 @@
 name: REA Analysis
 
-# On-demand REA (reverse-engineer-anything) investigation of the APK.
-# Pick an operation and give it a target; the full Evidence bundle is
-# uploaded as an artifact.
-#
-# Operations:
-#   package   -> inspect-android-package   (manifest, components, coverage)
-#   classes   -> search-android-classes    (class inventory / search)
-#   class     -> inspect-android-class     (members of one class)
-#   method    -> inspect-android-method    (decompile one method, needs jadx)
-#   refs      -> trace-android-references  (incoming static references)
+# On-demand REA investigation of the base APK. The JSON result and log are
+# uploaded as an artifact. REA 6.7.0 uses the jadx-headless-mcp provider for
+# these Android operations, so Java 17+ and REA_JADX_MCP_JAR are required.
 
 on:
   workflow_dispatch:
@@ -21,11 +14,19 @@ on:
         options: [package, classes, class, method, refs]
         default: package
       query:
-        description: "Class name / search query (for classes, class, method, refs)"
+        description: "Class name, or case-sensitive class-name substring for classes"
+        required: false
+        default: "music"
+      method_name:
+        description: "Declared method name (required for method; optional for refs)"
+        required: false
+        default: ""
+      overload_index:
+        description: "Zero-based overload index for method/refs (when the method is overloaded)"
         required: false
         default: ""
       release_tag:
-        description: "Release tag to download the .apks from"
+        description: "Release tag containing the .apks bundle"
         required: false
         default: "hahahhaha"
 
@@ -34,6 +35,8 @@ permissions:
 
 env:
   APKS_NAME: "YouTube.Music_9.51.51.apks"
+  REA_JADX_HEAP_MIB: "4096"
+  REA_JADX_OPERATION_TIMEOUT_MS: "600000"
 
 jobs:
   analyze:
@@ -44,7 +47,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Fetch the .apks bundle
+      - name: Fetch and split the .apks bundle
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -54,60 +57,88 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --pattern "$APKS_NAME" \
             --output "work/$APKS_NAME" --clobber
-          cd work && unzip -o "$APKS_NAME" >/dev/null
-          BASE_APK="$(find . -maxdepth 2 -name 'base.apk' | head -1)"
+          (cd work && unzip -o "$APKS_NAME" >/dev/null)
+          BASE_APK="$(find "$PWD/work" -maxdepth 2 -name 'base.apk' -print -quit)"
+          test -n "$BASE_APK"
           echo "BASE_APK=$BASE_APK" >> "$GITHUB_ENV"
-          ls -lh
+          ls -lh work/
 
-      - name: Set up Java 17 + Node.js 22
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-      - uses: actions/setup-node@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: Install REA + jadx
-        run: |
-          set -euo pipefail
-          npm install -g rea-agents@4.1.0
-          JADX_VER="1.5.1"
-          curl -fsSL -o /tmp/jadx.zip \
-            "https://github.com/skylot/jadx/releases/download/v${JADX_VER}/jadx-${JADX_VER}.zip"
-          sudo unzip -q /tmp/jadx.zip -d /opt/jadx
-          sudo ln -sf /opt/jadx/bin/jadx /usr/local/bin/jadx
+      - name: Install REA + its Android/JADX provider
+        run: bash scripts/setup-rea.sh
 
       - name: Run REA operation
         env:
           OP: ${{ inputs.operation }}
           QUERY: ${{ inputs.query }}
+          METHOD_NAME: ${{ inputs.method_name }}
+          OVERLOAD_INDEX: ${{ inputs.overload_index }}
         run: |
           set -euo pipefail
-          OUT="work/rea-${OP}-evidence.json"
+          OUT="$PWD/work/rea-$OP.json"
+          LOG="$PWD/work/rea-$OP.log"
+          run_rea() {
+            bash scripts/run-rea.sh "$OUT" "$LOG" "$@"
+          }
+          require_query() {
+            if [ -z "$QUERY" ]; then
+              echo "::error::The query input is required for $OP."
+              exit 1
+            fi
+          }
+
           case "$OP" in
             package)
-              rea inspect-android-package "$BASE_APK" --detail summary \
-                --evidence_output "$OUT" \
-                --view '{"kind":"android","facet":"components"}' ;;
+              run_rea inspect-android-package "$BASE_APK" ;;
             classes)
-              rea search-android-classes "$BASE_APK" --limit 256 \
-                --evidence_output "$OUT" ${QUERY:+--query "$QUERY"} ;;
+              run_rea search-android-classes "$BASE_APK" "$QUERY" ;;
             class)
-              rea inspect-android-class "$BASE_APK" "$QUERY" \
-                --detail summary --evidence_output "$OUT" ;;
+              require_query
+              run_rea inspect-android-class "$BASE_APK" "$QUERY" ;;
             method)
-              rea inspect-android-method "$BASE_APK" "$QUERY" \
-                --detail summary --evidence_output "$OUT" ;;
+              require_query
+              if [ -z "$METHOD_NAME" ]; then
+                echo "::error::method_name is required for the method operation."
+                exit 1
+              fi
+              args=(inspect-android-method "$BASE_APK" "$QUERY" "$METHOD_NAME")
+              if [ -n "$OVERLOAD_INDEX" ]; then
+                args+=(--overload-index "$OVERLOAD_INDEX")
+              fi
+              run_rea "${args[@]}" ;;
             refs)
-              rea trace-android-references "$BASE_APK" "$QUERY" \
-                --detail summary --evidence_output "$OUT" ;;
+              require_query
+              args=(trace-android-references "$BASE_APK" "$QUERY")
+              if [ -n "$METHOD_NAME" ]; then
+                args+=(--method-name "$METHOD_NAME")
+              fi
+              if [ -n "$OVERLOAD_INDEX" ]; then
+                args+=(--overload-index "$OVERLOAD_INDEX")
+              fi
+              run_rea "${args[@]}" ;;
+            *)
+              echo "::error::Unknown operation: $OP"
+              exit 1 ;;
           esac
-          ls -lh work/
 
-      - name: Upload REA evidence
+          ls -lh "$OUT" "$LOG"
+
+      - name: Upload REA result
         uses: actions/upload-artifact@v4
         with:
-          name: rea-evidence-${{ inputs.operation }}
-          path: work/*-evidence.json
+          name: rea-${{ inputs.operation }}
+          path: |
+            work/rea-*.json
+            work/rea-*.log
+          if-no-files-found: error
           retention-days: 90
