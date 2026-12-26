@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape android:shape="rectangle"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="?ytAdditiveBackground" />
+    <corners android:topLeftRadius="@dimen/yt_sys_measurement_radius_expanded" android:topRightRadius="@dimen/yt_sys_measurement_radius_expanded" android:bottomLeftRadius="@dimen/yt_sys_measurement_radius_expanded" android:bottomRightRadius="@dimen/yt_sys_measurement_radius_expanded" />
+</shape>

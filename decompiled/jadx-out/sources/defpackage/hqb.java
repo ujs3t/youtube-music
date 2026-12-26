@@ -1,0 +1,155 @@
+package defpackage;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import java.util.concurrent.Executor;
+
+/* compiled from: PG */
+/* loaded from: classes.dex */
+public final class hqb {
+    private final axpa A;
+    private final axpa B;
+    private final axpa a;
+    private final axpa b;
+    private final axpa c;
+    private final axpa d;
+    private final axpa e;
+    private final axpa f;
+    private final axpa g;
+    private final axpa h;
+    private final axpa i;
+    private final axpa j;
+    private final axpa k;
+    private final axpa l;
+    private final axpa m;
+    private final axpa n;
+    private final axpa o;
+    private final axpa p;
+    private final axpa q;
+    private final axpa r;
+    private final axpa s;
+    private final axpa t;
+    private final axpa u;
+    private final axpa v;
+    private final axpa w;
+    private final axpa x;
+    private final axpa y;
+    private final axpa z;
+
+    public hqb(axpa axpaVar, axpa axpaVar2, axpa axpaVar3, axpa axpaVar4, axpa axpaVar5, axpa axpaVar6, axpa axpaVar7, axpa axpaVar8, axpa axpaVar9, axpa axpaVar10, axpa axpaVar11, axpa axpaVar12, axpa axpaVar13, axpa axpaVar14, axpa axpaVar15, axpa axpaVar16, axpa axpaVar17, axpa axpaVar18, axpa axpaVar19, axpa axpaVar20, axpa axpaVar21, axpa axpaVar22, axpa axpaVar23, axpa axpaVar24, axpa axpaVar25, axpa axpaVar26, axpa axpaVar27, axpa axpaVar28) {
+        axpaVar.getClass();
+        this.a = axpaVar;
+        axpaVar2.getClass();
+        this.b = axpaVar2;
+        axpaVar3.getClass();
+        this.c = axpaVar3;
+        axpaVar4.getClass();
+        this.d = axpaVar4;
+        axpaVar5.getClass();
+        this.e = axpaVar5;
+        axpaVar6.getClass();
+        this.f = axpaVar6;
+        axpaVar7.getClass();
+        this.g = axpaVar7;
+        axpaVar8.getClass();
+        this.h = axpaVar8;
+        axpaVar9.getClass();
+        this.i = axpaVar9;
+        this.j = axpaVar10;
+        axpaVar11.getClass();
+        this.k = axpaVar11;
+        this.l = axpaVar12;
+        axpaVar13.getClass();
+        this.m = axpaVar13;
+        axpaVar14.getClass();
+        this.n = axpaVar14;
+        this.o = axpaVar15;
+        axpaVar16.getClass();
+        this.p = axpaVar16;
+        axpaVar17.getClass();
+        this.q = axpaVar17;
+        axpaVar18.getClass();
+        this.r = axpaVar18;
+        axpaVar19.getClass();
+        this.s = axpaVar19;
+        axpaVar20.getClass();
+        this.t = axpaVar20;
+        axpaVar21.getClass();
+        this.u = axpaVar21;
+        this.v = axpaVar22;
+        axpaVar23.getClass();
+        this.w = axpaVar23;
+        axpaVar24.getClass();
+        this.x = axpaVar24;
+        axpaVar25.getClass();
+        this.y = axpaVar25;
+        axpaVar26.getClass();
+        this.z = axpaVar26;
+        axpaVar27.getClass();
+        this.A = axpaVar27;
+        axpaVar28.getClass();
+        this.B = axpaVar28;
+    }
+
+    /* JADX WARN: Type inference failed for: r12v0, types: [avrw, java.lang.Object] */
+    /* JADX WARN: Type inference failed for: r17v0, types: [avrw, java.lang.Object] */
+    public final hqa a(aawa aawaVar) {
+        Context context = (Context) this.a.jg();
+        context.getClass();
+        mif mifVar = (mif) this.b.jg();
+        mifVar.getClass();
+        ufl uflVar = (ufl) this.c.jg();
+        uflVar.getClass();
+        ybh ybhVar = (ybh) this.d.jg();
+        ybhVar.getClass();
+        aaue aaueVar = (aaue) this.e.jg();
+        aaueVar.getClass();
+        acsr acsrVar = (acsr) this.f.jg();
+        acsrVar.getClass();
+        SharedPreferences sharedPreferences = (SharedPreferences) this.g.jg();
+        sharedPreferences.getClass();
+        aamp aampVar = (aamp) this.h.jg();
+        aampVar.getClass();
+        jqe jqeVar = (jqe) this.i.jg();
+        jqeVar.getClass();
+        ?? jg = this.j.jg();
+        jg.getClass();
+        Executor executor = (Executor) this.k.jg();
+        executor.getClass();
+        hpp hppVar = (hpp) this.l.jg();
+        hppVar.getClass();
+        hnq hnqVar = (hnq) this.m.jg();
+        hnqVar.getClass();
+        tnm tnmVar = (tnm) this.n.jg();
+        tnmVar.getClass();
+        ?? jg2 = this.o.jg();
+        jg2.getClass();
+        ((gzh) this.p.jg()).getClass();
+        hww hwwVar = (hww) this.q.jg();
+        hwwVar.getClass();
+        hwu hwuVar = (hwu) this.r.jg();
+        hwuVar.getClass();
+        cj cjVar = (cj) this.s.jg();
+        cjVar.getClass();
+        abge abgeVar = (abge) this.t.jg();
+        abgeVar.getClass();
+        hse hseVar = (hse) this.u.jg();
+        hseVar.getClass();
+        tul tulVar = (tul) this.v.jg();
+        tulVar.getClass();
+        hrf hrfVar = (hrf) this.w.jg();
+        hrfVar.getClass();
+        hro hroVar = (hro) this.x.jg();
+        hroVar.getClass();
+        tig tigVar = (tig) this.y.jg();
+        tigVar.getClass();
+        Integer num = (Integer) this.z.jg();
+        num.getClass();
+        hvw hvwVar = (hvw) this.A.jg();
+        hvwVar.getClass();
+        wiy wiyVar = (wiy) this.B.jg();
+        wiyVar.getClass();
+        aawaVar.getClass();
+        return new hqa(context, mifVar, uflVar, ybhVar, aaueVar, acsrVar, sharedPreferences, aampVar, jqeVar, jg, executor, hppVar, hnqVar, tnmVar, jg2, hwwVar, hwuVar, cjVar, abgeVar, hseVar, tulVar, hrfVar, hroVar, tigVar, num, hvwVar, wiyVar, aawaVar);
+    }
+}

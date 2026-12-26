@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/settings_offline_storage_bar_corner_radius" />
+            <solid android:color="@color/yt_sys_color_baseline_dark_default_overlay_outline" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape android:shape="rectangle">
+                <corners android:radius="@dimen/settings_offline_storage_bar_corner_radius" />
+                <solid android:color="@color/yt_sys_color_baseline_dark_static_brand_white" />
+            </shape>
+        </clip>
+    </item>
+</layer-list>

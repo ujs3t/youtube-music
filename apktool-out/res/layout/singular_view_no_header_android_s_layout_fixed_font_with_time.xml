@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:theme="@android:style/Theme.DeviceDefault.DayNight" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerVertical="true" android:layout_toStartOf="@id/image" android:layout_alignParentStart="true">
+        <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="@dimen/content_marginEnd">
+            <TextView android:textAppearance="@style/TextAppearance.Compat.Notification.Title" android:ellipsize="end" android:id="@id/notification_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:layout_weight="1.0" android:layout_marginEnd="@dimen/time_marginHorizontal" />
+            <TextView android:textAppearance="@style/TextAppearance.Compat.Notification.Info" android:textColor="?android:textColorSecondary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/notification_bullet" android:importantForAccessibility="no" android:layout_marginHorizontal="@dimen/time_marginHorizontal" />
+            <DateTimeView android:textAppearance="@style/TextAppearance.Compat.Notification.Time" android:textColor="?android:textColorSecondary" android:id="@id/notification_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:layout_marginStart="@dimen/time_marginHorizontal" />
+        </LinearLayout>
+        <TextView android:textAppearance="@style/TextAppearance.Compat.Notification" android:textColor="?android:textColorSecondary" android:ellipsize="end" android:id="@id/notification_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:layout_marginEnd="@dimen/content_marginEnd" />
+    </LinearLayout>
+    <ImageView android:id="@id/image" android:background="@drawable/notification_image_rounded_corners" android:layout_width="wrap_content" android:layout_height="match_parent" android:scaleType="fitCenter" android:adjustViewBounds="true" android:contentDescription="@null" android:layout_alignParentEnd="true" android:clipToOutline="true" />
+</RelativeLayout>

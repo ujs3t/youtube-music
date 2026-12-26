@@ -1,0 +1,39 @@
+package defpackage;
+
+/* compiled from: PG */
+/* loaded from: classes3.dex */
+public final class aoiv extends ajkz implements ajmf {
+    public static final aoiv a;
+    public int b;
+    public long c;
+
+    static {
+        aoiv aoivVar = new aoiv();
+        a = aoivVar;
+        ajkz.registerDefaultInstance(aoiv.class, aoivVar);
+    }
+
+    private aoiv() {
+    }
+
+    @Override // defpackage.ajkz
+    protected final Object dynamicMethod(ajky ajkyVar, Object obj, Object obj2) {
+        int ordinal = ajkyVar.ordinal();
+        if (ordinal == 2) {
+            return newMessageInfo(a, "\u0001\u0001\u0000\u0001\u0001\u0001\u0001\u0000\u0000\u0000\u0001ဃ\u0000", new Object[]{"b", "c"});
+        }
+        if (ordinal == 3) {
+            return new aoiv();
+        }
+        if (ordinal == 4) {
+            return new ajkr(a);
+        }
+        if (ordinal == 5) {
+            return a;
+        }
+        if (ordinal != 6) {
+            return null;
+        }
+        return ajkz.getParserForClass(aoiv.class);
+    }
+}

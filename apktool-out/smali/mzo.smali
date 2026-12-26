@@ -1,0 +1,60 @@
+.class final Lmzo;
+.super Lfjt;
+.source "PG"
+
+
+# instance fields
+.field a:Ljava/util/concurrent/atomic/AtomicReference;
+    .annotation runtime Lflo;
+        a = 0xd
+    .end annotation
+.end field
+
+.field b:Ljava/util/concurrent/atomic/AtomicReference;
+    .annotation runtime Lflo;
+        a = 0xd
+    .end annotation
+.end field
+
+.field c:Ljava/util/concurrent/atomic/AtomicReference;
+    .annotation runtime Lflo;
+        a = 0xd
+    .end annotation
+.end field
+
+.field d:Ljava/util/concurrent/atomic/AtomicReference;
+    .annotation runtime Lflo;
+        a = 0xd
+    .end annotation
+.end field
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Lfjt;-><init>()V
+
+    .line 2
+    .line 3
+    .line 4
+    return-void
+.end method
+
+
+# virtual methods
+.method public final b(Laftp;)V
+    .locals 0
+
+    .line 1
+    iget-object p0, p1, Laftp;->b:Ljava/lang/Object;
+
+    .line 2
+    .line 3
+    iget p0, p1, Laftp;->a:I
+
+    .line 4
+    .line 5
+    return-void
+.end method

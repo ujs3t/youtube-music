@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetTop="@dimen/search_ask_button_vertical_margin"
+    android:insetBottom="@dimen/search_ask_button_vertical_margin">
+    <shape android:shape="rectangle">
+        <corners android:radius="?attr/actionBarSize"/>
+        <solid android:color="@color/ytm_color_white_at_10pct"/>
+    </shape>
+</inset>

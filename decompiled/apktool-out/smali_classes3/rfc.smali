@@ -1,0 +1,20 @@
+.class public final Lrfc;
+.super Lahgu;
+.source "PG"
+
+
+# virtual methods
+.method protected final synthetic a(Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 0
+
+    .line 1
+    invoke-static {p1}, La;->cu(Ljava/lang/Object;)Ljava/lang/Object;
+
+    .line 2
+    .line 3
+    .line 4
+    move-result-object p0
+
+    .line 5
+    return-object p0
+.end method

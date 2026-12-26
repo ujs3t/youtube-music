@@ -1,0 +1,43 @@
+.class final Lcml;
+.super Ljava/lang/Object;
+.source "PG"
+
+# interfaces
+.implements Lcmm;
+
+
+# virtual methods
+.method public final synthetic a(Lcmn;)V
+    .locals 0
+
+    .line 1
+    return-void
+.end method
+
+.method public final synthetic b()V
+    .locals 0
+
+    .line 1
+    return-void
+.end method
+
+.method public final synthetic c()V
+    .locals 0
+
+    .line 1
+    return-void
+.end method
+
+.method public final synthetic d()V
+    .locals 0
+
+    .line 1
+    return-void
+.end method
+
+.method public final synthetic e()V
+    .locals 0
+
+    .line 1
+    return-void
+.end method

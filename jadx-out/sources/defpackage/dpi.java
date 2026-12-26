@@ -1,0 +1,159 @@
+package defpackage;
+
+import j$.util.DesugarCollections;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Set;
+
+/* compiled from: PG */
+/* loaded from: classes3.dex */
+public final class dpi {
+    public static final don a;
+    public static final don b;
+    public static final don c;
+    public static final don d;
+    public static final don e;
+    public static final don f;
+    public static final don g;
+    public static final don h;
+    public static final don i;
+    public static final don j;
+    public static final don k;
+
+    static {
+        new dol("VISUAL_STATE_CALLBACK", "VISUAL_STATE_CALLBACK");
+        new dol("OFF_SCREEN_PRERASTER", "OFF_SCREEN_PRERASTER");
+        new dop("SAFE_BROWSING_ENABLE", "SAFE_BROWSING_ENABLE");
+        new dom("DISABLED_ACTION_MODE_MENU_ITEMS", "DISABLED_ACTION_MODE_MENU_ITEMS");
+        new doq("START_SAFE_BROWSING", "START_SAFE_BROWSING");
+        new doq("SAFE_BROWSING_WHITELIST", "SAFE_BROWSING_WHITELIST");
+        new doq("SAFE_BROWSING_WHITELIST", "SAFE_BROWSING_ALLOWLIST");
+        new doq("SAFE_BROWSING_ALLOWLIST", "SAFE_BROWSING_WHITELIST");
+        new doq("SAFE_BROWSING_ALLOWLIST", "SAFE_BROWSING_ALLOWLIST");
+        new doq("SAFE_BROWSING_PRIVACY_POLICY_URL", "SAFE_BROWSING_PRIVACY_POLICY_URL");
+        new dom("SERVICE_WORKER_BASIC_USAGE", "SERVICE_WORKER_BASIC_USAGE");
+        new dom("SERVICE_WORKER_CACHE_MODE", "SERVICE_WORKER_CACHE_MODE");
+        new dom("SERVICE_WORKER_CONTENT_ACCESS", "SERVICE_WORKER_CONTENT_ACCESS");
+        new dom("SERVICE_WORKER_FILE_ACCESS", "SERVICE_WORKER_FILE_ACCESS");
+        new dom("SERVICE_WORKER_BLOCK_NETWORK_LOADS", "SERVICE_WORKER_BLOCK_NETWORK_LOADS");
+        new dom("SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST", "SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST");
+        new dol("RECEIVE_WEB_RESOURCE_ERROR", "RECEIVE_WEB_RESOURCE_ERROR");
+        new dol("RECEIVE_HTTP_ERROR", "RECEIVE_HTTP_ERROR");
+        new dom("SHOULD_OVERRIDE_WITH_REDIRECTS", "SHOULD_OVERRIDE_WITH_REDIRECTS");
+        new doq("SAFE_BROWSING_HIT", "SAFE_BROWSING_HIT");
+        new dom("WEB_RESOURCE_REQUEST_IS_REDIRECT", "WEB_RESOURCE_REQUEST_IS_REDIRECT");
+        new dol("WEB_RESOURCE_ERROR_GET_DESCRIPTION", "WEB_RESOURCE_ERROR_GET_DESCRIPTION");
+        new dol("WEB_RESOURCE_ERROR_GET_CODE", "WEB_RESOURCE_ERROR_GET_CODE");
+        new doq("SAFE_BROWSING_RESPONSE_BACK_TO_SAFETY", "SAFE_BROWSING_RESPONSE_BACK_TO_SAFETY");
+        new doq("SAFE_BROWSING_RESPONSE_PROCEED", "SAFE_BROWSING_RESPONSE_PROCEED");
+        new doq("SAFE_BROWSING_RESPONSE_SHOW_INTERSTITIAL", "SAFE_BROWSING_RESPONSE_SHOW_INTERSTITIAL");
+        new dol("WEB_MESSAGE_PORT_POST_MESSAGE", "WEB_MESSAGE_PORT_POST_MESSAGE");
+        new dol("WEB_MESSAGE_PORT_CLOSE", "WEB_MESSAGE_PORT_CLOSE");
+        a = new don("WEB_MESSAGE_ARRAY_BUFFER", "WEB_MESSAGE_ARRAY_BUFFER");
+        new dol("WEB_MESSAGE_PORT_SET_MESSAGE_CALLBACK", "WEB_MESSAGE_PORT_SET_MESSAGE_CALLBACK");
+        new dol("CREATE_WEB_MESSAGE_CHANNEL", "CREATE_WEB_MESSAGE_CHANNEL");
+        new dol("POST_WEB_MESSAGE", "POST_WEB_MESSAGE");
+        new dol("WEB_MESSAGE_CALLBACK_ON_MESSAGE", "WEB_MESSAGE_CALLBACK_ON_MESSAGE");
+        new dop("GET_WEB_VIEW_CLIENT", "GET_WEB_VIEW_CLIENT");
+        new dop("GET_WEB_CHROME_CLIENT", "GET_WEB_CHROME_CLIENT");
+        new dos("GET_WEB_VIEW_RENDERER", "GET_WEB_VIEW_RENDERER");
+        new dos("WEB_VIEW_RENDERER_TERMINATE", "WEB_VIEW_RENDERER_TERMINATE");
+        new dor();
+        new doy();
+        new doy();
+        new doy();
+        new dos("WEB_VIEW_RENDERER_CLIENT_BASIC_USAGE", "WEB_VIEW_RENDERER_CLIENT_BASIC_USAGE");
+        new dpd();
+        new don("PROXY_OVERRIDE", "PROXY_OVERRIDE:3");
+        b = new don("MULTI_PROCESS", "MULTI_PROCESS_QUERY");
+        new dos("FORCE_DARK", "FORCE_DARK");
+        new don("FORCE_DARK_STRATEGY", "FORCE_DARK_BEHAVIOR");
+        c = new don("WEB_MESSAGE_LISTENER", "WEB_MESSAGE_LISTENER");
+        d = new don("DOCUMENT_START_SCRIPT", "DOCUMENT_START_SCRIPT:1");
+        new don("PROXY_OVERRIDE_REVERSE_BYPASS", "PROXY_OVERRIDE_REVERSE_BYPASS");
+        new don("GET_VARIATIONS_HEADER", "GET_VARIATIONS_HEADER");
+        new don("ENTERPRISE_AUTHENTICATION_APP_LINK_POLICY", "ENTERPRISE_AUTHENTICATION_APP_LINK_POLICY");
+        new don("GET_COOKIE_INFO", "GET_COOKIE_INFO");
+        new don("REQUESTED_WITH_HEADER_ALLOW_LIST", "REQUESTED_WITH_HEADER_ALLOW_LIST");
+        e = new don("USER_AGENT_METADATA", "USER_AGENT_METADATA");
+        new dpe();
+        f = new dpf();
+        new don("ATTRIBUTION_REGISTRATION_BEHAVIOR", "ATTRIBUTION_BEHAVIOR");
+        new don("WEBVIEW_MEDIA_INTEGRITY_API_STATUS", "WEBVIEW_INTEGRITY_API_STATUS");
+        g = new don("MUTE_AUDIO", "MUTE_AUDIO");
+        new don("WEB_AUTHENTICATION", "WEB_AUTHENTICATION");
+        new don("SPECULATIVE_LOADING_STATUS", "SPECULATIVE_LOADING");
+        new don("BACK_FORWARD_CACHE", "BACK_FORWARD_CACHE");
+        new don("BACK_FORWARD_CACHE_SETTINGS", "BACK_FORWARD_CACHE_SETTINGS");
+        new don("BACK_FORWARD_CACHE_SETTINGS_EXPERIMENTAL_V3", "BACK_FORWARD_CACHE_SETTINGS_V3");
+        new don("BACK_FORWARD_CACHE_SETTINGS_EXPERIMENTAL_V4", "BACK_FORWARD_CACHE_SETTINGS_V4");
+        h = new don("DELETE_BROWSING_DATA", "WEB_STORAGE_DELETE_BROWSING_DATA");
+        new dpg();
+        new doo("ASYNC_WEBVIEW_STARTUP_V2");
+        new doo("ASYNC_WEBVIEW_STARTUP");
+        new doo("ASYNC_WEBVIEW_STARTUP_ASYNC_STARTUP_LOCATIONS");
+        new don("DEFAULT_TRAFFICSTATS_TAGGING", "DEFAULT_TRAFFICSTATS_TAGGING");
+        new don("PRERENDER_URL_V2", "PRERENDER_URL_V3");
+        new don("SPECULATIVE_LOADING_CONFIG_V2", "SPECULATIVE_LOADING_CONFIG_V2");
+        new don("PREFETCH_CACHE_V1", "PREFETCH_CACHE_V1");
+        new doo("PREFETCH_WITH_CALLBACK_RESULT_V1");
+        new don("SET_MAX_PRERENDERS_V1", "SET_MAX_PRERENDERS_V1");
+        new don("SAVE_STATE", "SAVE_STATE");
+        new don("NAVIGATION_GET_WEB_RESOURCE_ERROR", "NAVIGATION_GET_WEB_RESOURCE_ERROR");
+        new don("NAVIGATION_LISTENER", "PAGE_GET_URL");
+        i = new don("PROVIDER_WEAKLY_REF_WEBVIEW", "PROVIDER_WEAKLY_REF_WEBVIEW");
+        j = new don("PAYMENT_REQUEST", "PAYMENT_REQUEST");
+        new don("WEBVIEW_BUILDER_EXPERIMENTAL_V1", "WEBVIEW_BUILDER_V1");
+        new don("WEBVIEW_BUILDER_EXPERIMENTAL_V2", "WEBVIEW_BUILDER_V2");
+        new don("COOKIE_INTERCEPT", "COOKIE_INTERCEPT");
+        new don("WARM_UP_RENDERER_PROCESS", "WARM_UP_RENDERER_PROCESS");
+        new don("CUSTOM_REQUEST_HEADERS", "CUSTOM_REQUEST_HEADERS");
+        new doy();
+        new doy();
+        new doy();
+        new don("PRECONNECT", "PRECONNECT");
+        new dph();
+        new don("ADD_QUIC_HINTS", "ADD_QUIC_HINTS_V1");
+        new don("ADD_QUIC_HINTS_WILDCARDS", "ADD_QUIC_HINTS_WILDCARDS");
+        new don("HYPERLINK_CONTEXT_MENU_ITEMS", "HYPERLINK_CONTEXT_MENU_ITEMS");
+        new don("JS_INJECTION_IN_FRAME_AND_WORLD", "JS_INJECTION_IN_FRAME_AND_WORLD");
+        new don("WEBVIEW_NAVIGATE_EXPERIMENTAL_V1", "WEBVIEW_NAVIGATE_V1");
+        new don("WEBVIEW_NAVIGATE_DRAIN_PREFETCH", "WEBVIEW_NAVIGATE_DRAIN_PREFETCH");
+        new don("WEBVIEW_NAVIGATE_REFERRER", "WEBVIEW_NAVIGATE_REFERRER");
+        new don("DOWNLOAD_FAVICONS_ENABLED", "DOWNLOAD_FAVICONS_ENABLED");
+        new don("HTTP_CACHE_MANAGER", "HTTP_CACHE_MANAGER");
+        new don("CROSS_ORIGIN_ISOLATED_ALLOWLIST", "CROSS_ORIGIN_ISOLATED_ALLOW_LIST");
+        new don("NAVIGATION_GET_RESPONSE_HEADERS", "NAVIGATION_GET_RESPONSE_HEADERS");
+        new don("NAVIGATION_GET_NAVIGATION_START_UPTIME_MILLIS", "NAVIGATION_GET_NAVIGATION_START_UPTIME_MILLIS");
+        new don("NAVIGATION_LISTENER_NAVIGATION_STATE", "NAVIGATION_LISTENER_NAVIGATION_STATE");
+        new don("WEB_VIEW_NAVIGATION_LISTENER_NAVIGATION_VISIBLE", "WEB_VIEW_NAVIGATION_LISTENER_NAVIGATION_VISIBLE");
+        new don("GOOGLE_ACCOUNTS_CALLBACK_EXPERIMENTAL_V1", "GOOGLE_ACCOUNTS_CALLBACK_V1");
+        k = new don("WEB_MESSAGE_SHARED_ARRAY_BUFFER", "WEB_MESSAGE_SHARED_ARRAY_BUFFER");
+        new don("PROFILE_SELECTED_SITE_ISOLATION_EXPERIMENTAL_V1", "PROFILE_SELECTED_SITE_ISOLATION_V1");
+        new doo("WEBGPU");
+        new don("HEADER_INTERCEPTOR", "HEADER_INTERCEPTOR");
+        new don("DOWNLOAD_HANDLER_EXPERIMENTAL_V1", "DOWNLOAD_HANDLER");
+        new don("PAGE_GET_CANONICAL_URL", "PAGE_GET_CANONICAL_URL");
+        new don("SERIALIZE_STATE", "SERIALIZE_STATE");
+    }
+
+    public static boolean a(String str) {
+        Set<dov> unmodifiableSet = DesugarCollections.unmodifiableSet(dou.a);
+        HashSet hashSet = new HashSet();
+        for (dov dovVar : unmodifiableSet) {
+            if (dovVar.b().equals(str)) {
+                hashSet.add(dovVar);
+            }
+        }
+        if (hashSet.isEmpty()) {
+            throw new RuntimeException("Unknown feature ".concat(str));
+        }
+        Iterator it = hashSet.iterator();
+        while (it.hasNext()) {
+            if (((dov) it.next()).c()) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

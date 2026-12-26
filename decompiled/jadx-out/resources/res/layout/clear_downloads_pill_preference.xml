@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:paddingTop="@dimen/item_extra_large_spacing"
+    android:paddingBottom="@dimen/item_extra_extra_large_spacing"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/settings_clear_downloads_row_min_height"
+    android:paddingStart="@dimen/item_large_spacing"
+    android:paddingEnd="@dimen/item_large_spacing">
+    <TextView
+        android:textAppearance="@style/TextAppearance.AppCompat.Body2"
+        android:textColor="?android:attr/textColorPrimary"
+        android:gravity="center"
+        android:layout_gravity="center_horizontal"
+        android:id="@android:id/title"
+        android:background="@drawable/clear_downloads_pill_background"
+        android:paddingTop="@dimen/item_small_medium_spacing"
+        android:paddingBottom="@dimen/item_small_medium_spacing"
+        android:focusable="false"
+        android:clickable="false"
+        android:duplicateParentState="true"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/settings_clear_downloads_pill_min_height"
+        android:paddingStart="@dimen/item_extra_extra_large_spacing"
+        android:paddingEnd="@dimen/item_extra_extra_large_spacing"/>
+</FrameLayout>

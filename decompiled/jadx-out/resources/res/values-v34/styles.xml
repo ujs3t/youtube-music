@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Widget.Material3.MaterialTimePicker.Display" parent="@style/Base.Widget.Material3.MaterialTimePicker.Display">
+        <item name="chipEndPadding">0dp</item>
+        <item name="chipStartPadding">0dp</item>
+        <item name="textEndPadding">0dp</item>
+        <item name="textStartPadding">0dp</item>
+    </style>
+    <style name="Widget.Material3.MaterialTimePicker.Display.TextInputEditText" parent="@style/Base.Widget.Material3.MaterialTimePicker.Display.TextInputEditText">
+        <item name="android:paddingLeft">0dp</item>
+        <item name="android:paddingRight">0dp</item>
+    </style>
+</resources>

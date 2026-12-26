@@ -1,0 +1,3 @@
+
+sy10|6cad9e8623521525var Bp=class extends K{static m(){return new Bp(C(8))}static parse(a){return new Bp(D(a,8))}create(a){return new Bp(a)}get key(){return H(this.i,1,"",9)}set key(a){G(this.i,1,a,9)}get title(){return H(this.i,4,"",9)}set title(a){R(this.i,4);R(this.i,5);G(this.i,4,a,9)}};(¥ªÈšâĞçÖl: Ğ7]HÙ,$j±‡”±œÛ¹ãõ¾ñPíP„B
+\

@@ -1,0 +1,3 @@
+.class public interface abstract Lbfr;
+.super Ljava/lang/Object;
+.source "PG"

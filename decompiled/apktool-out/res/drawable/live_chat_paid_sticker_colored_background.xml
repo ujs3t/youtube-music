@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape android:shape="rectangle"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <corners android:topLeftRadius="@dimen/yt_sys_measurement_radius_condensed" android:topRightRadius="@dimen/yt_sys_measurement_radius_condensed" android:bottomLeftRadius="@dimen/yt_sys_measurement_radius_condensed" android:bottomRightRadius="@dimen/yt_sys_measurement_radius_condensed" />
+</shape>

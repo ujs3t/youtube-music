@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:src="@drawable/yt_outline_experimental_arrow_up_right_vd_theme_24"
+    android:tint="@color/ytm_icon_color_active"
+    android:contentDescription="@string/settings_external_link_a11y_text"/>
