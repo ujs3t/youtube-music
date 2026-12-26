@@ -210,7 +210,9 @@ jobs:
             echo "Total files: $(find jadx-out -type f | wc -l)"
           } > summary/SUMMARY.md
 
-          git add -A
+          # -f: bypass .gitignore (data dirs are ignored on the working
+          # branch but must be published on this data branch).
+          git add -f -A
           if git diff --cached --quiet; then
             echo "No changes to publish."
           else
