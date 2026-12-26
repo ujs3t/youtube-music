@@ -6,7 +6,9 @@ name: Decompile APKS
 #   3. Decode resources/manifest with apktool
 #   4. Decompile DEX -> Java with jadx
 #   5. Run REA (reverse-engineer-anything) static analysis
-#   6. Upload everything as workflow artifacts
+#   6. Run androguard report (package, permissions, native libs, URLs)
+#   7. Publish everything to the `decompiled` branch (git — always reachable)
+#   8. Also upload as workflow artifacts
 #
 # Run manually from the Actions tab, or automatically when a new
 # .apks file is pushed into tools/.
@@ -28,7 +30,7 @@ on:
       - "tools/*.apks"
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   APKS_NAME: "YouTube.Music_9.51.51.apks"
@@ -37,11 +39,13 @@ env:
 jobs:
   decompile:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Fetch the .apks bundle
         env:
@@ -71,6 +75,11 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - name: Install REA (reverse-engineer-anything)
         run: |
           npm install -g rea-agents@4.1.0
@@ -99,6 +108,9 @@ jobs:
           sudo unzip -q /tmp/jadx.zip -d /opt/jadx
           sudo ln -sf /opt/jadx/bin/jadx /usr/local/bin/jadx
           jadx --version
+
+      - name: Install androguard
+        run: pip install --quiet androguard
 
       - name: Split the .apks bundle
         run: |
@@ -143,6 +155,64 @@ jobs:
           BASE_APK="$(find work -maxdepth 2 -name 'base.apk' | head -1)"
           rea search-android-classes "$BASE_APK" --limit 50 \
             --evidence_output work/rea-classes-evidence.json || true
+
+      - name: androguard — static analysis report
+        run: |
+          set -euo pipefail
+          BASE_APK="$(find work -maxdepth 2 -name 'base.apk' | head -1)"
+          python scripts/analyze.py "$BASE_APK" --out work/androguard-report.json || true
+          ls -lh work/
+
+      - name: Publish results to the decompiled branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Switch to (or create) the decompiled branch, keeping history.
+          git fetch origin decompiled 2>/dev/null || true
+          if git rev-parse --verify origin/decompiled >/dev/null 2>&1; then
+            git checkout -B decompiled origin/decompiled
+          else
+            git checkout -b decompiled
+          fi
+
+          # Clean previous data, then copy fresh results.
+          rm -rf apks evidence summary apktool-out jadx-out
+          mkdir -p apks evidence summary
+          cp work/*.apk apks/ 2>/dev/null || true
+          cp work/*-evidence.json evidence/ 2>/dev/null || true
+          cp work/androguard-report.json summary/ 2>/dev/null || true
+          cp -r decompiled/apktool-out ./apktool-out
+          cp -r decompiled/jadx-out ./jadx-out
+
+          {
+            echo "# Decompilation summary — YouTube Music 9.51.51"
+            echo
+            echo "Generated: $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo "Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo
+            echo "## Split APKs"
+            ls -lh apks/
+            echo
+            echo "## apktool-out (top level)"
+            ls apktool-out/
+            echo
+            echo "## jadx-out"
+            echo "Java files: $(find jadx-out -name '*.java' | wc -l)"
+            echo "Total files: $(find jadx-out -type f | wc -l)"
+          } > summary/SUMMARY.md
+
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+          else
+            git commit -m "Decompiled YouTube Music 9.51.51 ($(date -u +%Y-%m-%d))"
+            git push origin decompiled
+            echo "Published to branch: decompiled"
+          fi
 
       - name: Upload decompiled sources
         uses: actions/upload-artifact@v4
