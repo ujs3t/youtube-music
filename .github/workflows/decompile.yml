@@ -124,12 +124,14 @@ jobs:
       - name: REA — inspect the base package
         run: |
           set -euo pipefail
-          BASE_APK="$(find work -maxdepth 2 -name 'base.apk' | head -1)"
+          BASE_APK="$(pwd)/$(find work -maxdepth 2 -name 'base.apk' | head -1)"
           echo "Base APK: $BASE_APK"
           rea inspect-android-package "$BASE_APK" \
             --detail summary \
-            --evidence_output work/rea-package-evidence.json \
-            --view '{"kind":"android","facet":"components"}' || true
+            --evidence_output "$(pwd)/work/rea-package-evidence.json" \
+            --view '{"kind":"android","facet":"components"}' \
+            > work/rea-package.log 2>&1 || true
+          cat work/rea-package.log || true
           ls -lh work/
 
       - name: apktool — decode resources & manifest
@@ -152,9 +154,11 @@ jobs:
       - name: REA — class inventory (first page)
         run: |
           set -euo pipefail
-          BASE_APK="$(find work -maxdepth 2 -name 'base.apk' | head -1)"
+          BASE_APK="$(pwd)/$(find work -maxdepth 2 -name 'base.apk' | head -1)"
           rea search-android-classes "$BASE_APK" --limit 50 \
-            --evidence_output work/rea-classes-evidence.json || true
+            --evidence_output "$(pwd)/work/rea-classes-evidence.json" \
+            > work/rea-classes.log 2>&1 || true
+          cat work/rea-classes.log || true
 
       - name: androguard — static analysis report
         run: |
@@ -184,6 +188,7 @@ jobs:
           mkdir -p apks evidence summary
           cp work/*.apk apks/ 2>/dev/null || true
           cp work/*-evidence.json evidence/ 2>/dev/null || true
+          cp work/rea-*.log evidence/ 2>/dev/null || true
           cp work/androguard-report.json summary/ 2>/dev/null || true
           cp -r decompiled/apktool-out ./apktool-out
           cp -r decompiled/jadx-out ./jadx-out

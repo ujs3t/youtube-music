@@ -9,6 +9,8 @@ tools/*.jar
 decompiled/
 jadx-out/
 apktool-out/
+work/
+artifacts/
 build/
 dist/
 *.apk
