@@ -35,6 +35,7 @@ permissions:
 env:
   APKS_NAME: "YouTube.Music_9.51.51.apks"
   RELEASE_TAG: ${{ inputs.release_tag || 'hahahhaha' }}
+  REA_JAVA_HEAP: "4g"
 
 jobs:
   decompile:

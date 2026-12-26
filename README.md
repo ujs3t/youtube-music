@@ -33,6 +33,12 @@ decompiled/
 
 **مهم:** في REA 4.1.0 أوامر Android تستخدم موفّر `jadx-headless-mcp`؛ هي ليست أوامر DEX مباشرة بلا Java. كما أن أعلامها هي `--format` و `--overload-index` و `--method-name`، وليس `--detail` أو `--limit` أو `--evidence_output`.
 
+REA 4.1.0 يحدّد heap بـ512MiB داخلياً ولا يكفي لهذه الحزمة. لذلك يمرّر `scripts/run-rea.sh` أوامر REA عبر غطاء JDK يستبدل `-Xmx` بالقيمة `REA_JAVA_HEAP` (الافتراضي `4g`). لتغييرها:
+
+```bash
+export REA_JAVA_HEAP=6g   # فقط إذا كانت ذاكرة الجهاز تسمح
+```
+
 ## الإعداد المحلي
 
 ```bash

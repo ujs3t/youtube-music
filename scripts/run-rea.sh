@@ -12,7 +12,47 @@ LOG="$2"
 shift 2
 mkdir -p "$(dirname "$OUT")" "$(dirname "$LOG")"
 
-rea "$@" --format json >"$OUT" 2>"$LOG"
+# REA 4.1.0 hard-codes a 512 MiB JADX heap, which is insufficient for this
+# 80 MB / 38k-class APK. Wrap the caller's real JDK and replace only -Xmx.
+# The wrapper also overrides REA's hard-coded _JAVA_OPTIONS for the child.
+REA_HEAP="${REA_JAVA_HEAP:-4g}"
+if [[ ! "$REA_HEAP" =~ ^[0-9]+[mMgG]$ ]]; then
+  echo "REA_JAVA_HEAP must look like 4g or 4096m (got: $REA_HEAP)" >&2
+  exit 2
+fi
+if [ -n "${REA_REAL_JAVA:-}" ]; then
+  REAL_JAVA="$REA_REAL_JAVA"
+elif [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ]; then
+  REAL_JAVA="$JAVA_HOME/bin/java"
+else
+  REAL_JAVA="$(command -v java 2>/dev/null || true)"
+fi
+if [ -z "$REAL_JAVA" ] || [ ! -x "$REAL_JAVA" ]; then
+  echo "Java 17+ is required; set JAVA_HOME or REA_REAL_JAVA." >&2
+  exit 2
+fi
+REAL_JAVA="$(readlink -f "$REAL_JAVA")"
+WRAPPER_ROOT="${REA_JAVA_WRAPPER_DIR:-$(dirname "$OUT")/.rea-jdk}"
+mkdir -p "$WRAPPER_ROOT/bin"
+WRAPPER_ROOT="$(cd "$WRAPPER_ROOT" && pwd)"
+cat > "$WRAPPER_ROOT/bin/java" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+heap="$REA_JAVA_HEAP"
+args=()
+for arg in "$@"; do
+  case "$arg" in
+    -Xmx*) args+=("-Xmx$heap") ;;
+    *) args+=("$arg") ;;
+  esac
+done
+export _JAVA_OPTIONS="-Xmx$heap -XX:ActiveProcessorCount=1"
+exec "$REA_REAL_JAVA" "${args[@]}"
+EOF
+chmod +x "$WRAPPER_ROOT/bin/java"
+
+JAVA_HOME="$WRAPPER_ROOT" REA_REAL_JAVA="$REAL_JAVA" REA_JAVA_HEAP="$REA_HEAP" \
+  rea "$@" --format json >"$OUT" 2>"$LOG"
 STATUS=$?
 
 if [ "$STATUS" -ne 0 ]; then
