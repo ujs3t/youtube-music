@@ -15,6 +15,13 @@
 | DEX files | 6 — 38,092 classes, ~194k methods |
 | Native libs | 24 × `.so` (arm64-v8a only) |
 
+## Verification
+
+- محلياً: سلامة ZIP نجحت، و`base.apk` يحتوي 6 DEX.
+- SHA-256 لـ`base.apk`: `fa412d99a5736607d759de3fe557d98c830a584281371507240c55a1f9ac8082`.
+- تقرير androguard المحلي طابق الهوية والعدد: 38,092 كلاس، 35 صلاحية، 23 Activity و25 Service.
+- نجح `inspect-android-package` عبر REA 6.7.0 في run `51991094865` باستخدام `REA_JADX_HEAP_MIB=4096` و`REA_JADX_OPERATION_TIMEOUT_MS=600000`.
+
 ## Bundle layout
 
 ```
@@ -63,10 +70,11 @@ YouTube.Music_9.51.51.apks (80 MB total)
   `MdxMediaRouteProviderService` (Cast), Firebase, WorkManager.
 - **Receivers (25)** و **Providers (4)** — التفاصيل في `summary/androguard-report.json`.
 
-### 4. Network endpoints & API hints
+### 4. Network strings & API hints
+هذه سلاسل Static من DEX؛ وجودها لا يثبت أنها endpoints فعّالة، وبعضها أمثلة أو placeholders:
 - `https://accounts.google.com/o/oauth2/device/usercode` — تدفق OAuth2 للأجهزة
-- `https://foo.googlevideo.com` — بث الفيديو
-- `http://youtube.com/mobile` — واجهة الموبايل
+- `https://foo.googlevideo.com` — مثال/placeholder وليس عنوان بث مؤكد
+- `http://youtube.com/mobile` — سلسلة متعلقة بواجهة الموبايل
 - `https://families.youtube.com` — YouTube Families
 - `https://csi.gstatic.com/csi` — قياس الأداء
 - `https://fcmregistrations.googleapis.com` — تسجيل FCM

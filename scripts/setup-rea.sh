@@ -41,5 +41,7 @@ JADX provider: $JAR
 
 For a local shell, run:
   export REA_JADX_MCP_JAR="$JAR"
+  export REA_JADX_HEAP_MIB="${REA_JADX_HEAP_MIB:-4096}"
+  export REA_JADX_OPERATION_TIMEOUT_MS="${REA_JADX_OPERATION_TIMEOUT_MS:-600000}"
 Java 17+ (a full JDK) must also be installed and available on PATH.
 EOF

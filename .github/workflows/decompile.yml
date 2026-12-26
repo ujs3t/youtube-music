@@ -141,11 +141,30 @@ jobs:
       - name: jadx — decompile DEX to Java
         run: |
           set -euo pipefail
-          BASE_APK="$(find work -maxdepth 2 -name 'base.apk' | head -1)"
-          jadx --show-bad-code -d decompiled/jadx-out "$BASE_APK" || true
+          BASE_APK="$(find work -maxdepth 2 -name 'base.apk' -print -quit)"
+          echo "----- resources before jadx -----"
+          free -h
+          ps -eo pid,ppid,rss,comm --sort=-rss | head -12 || true
+          set +e
+          jadx --show-bad-code -d decompiled/jadx-out "$BASE_APK" > work/jadx.log 2>&1
+          JADX_STATUS=$?
+          set -e
+          tail -80 work/jadx.log
+          JAVA_COUNT=0
+          if [ -d decompiled/jadx-out ]; then
+            JAVA_COUNT="$(find decompiled/jadx-out -name '*.java' -type f | wc -l)"
+          fi
+          echo "jadx exit: $JADX_STATUS; Java files: $JAVA_COUNT"
+          if [ "$JAVA_COUNT" -eq 0 ]; then
+            ERROR_TEXT="$(tail -20 work/jadx.log | tr '\n' ' ' | cut -c1-1500)"
+            echo "::error::jadx produced no Java files (exit $JADX_STATUS): $ERROR_TEXT"
+            exit 1
+          fi
+          if [ "$JADX_STATUS" -ne 0 ]; then
+            echo "::warning::jadx exited $JADX_STATUS but produced $JAVA_COUNT Java files; retained output for review."
+          fi
           echo "----- jadx output -----"
-          find decompiled/jadx-out -maxdepth 3 -type d | head -30
-          echo "Java files: $(find decompiled/jadx-out -name '*.java' | wc -l)"
+          find decompiled/jadx-out -maxdepth 3 -type d -print | sed -n '1,30p'
 
       - name: REA — class inventory (music package)
         run: |
@@ -187,6 +206,7 @@ jobs:
           cp "$GITHUB_WORKSPACE"/work/*.apk apks/
           cp "$GITHUB_WORKSPACE"/work/rea-*.json evidence/
           cp "$GITHUB_WORKSPACE"/work/rea-*.log evidence/
+          cp "$GITHUB_WORKSPACE/work/jadx.log" evidence/
           cp "$GITHUB_WORKSPACE/work/androguard-report.json" summary/
           cp -r "$GITHUB_WORKSPACE/decompiled/apktool-out" ./apktool-out
           cp -r "$GITHUB_WORKSPACE/decompiled/jadx-out" ./jadx-out

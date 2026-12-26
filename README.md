@@ -52,6 +52,8 @@ node --version
 # 2) تثبيت REA وموفّر JADX الموثّق وإظهار متغير البيئة المطلوب.
 bash scripts/setup-rea.sh
 export REA_JADX_MCP_JAR="$HOME/.local/share/rea/android/jadx-headless-mcp-0.7.1-all.jar"
+export REA_JADX_HEAP_MIB=4096
+export REA_JADX_OPERATION_TIMEOUT_MS=600000
 
 # 3) بيئة Python وandroguard.
 python3 -m venv tools/venv
