@@ -2,6 +2,8 @@
 
 مساحة عمل لفكّ وتحليل **YouTube Music 9.51.51** من ملف `YouTube.Music_9.51.51.apks` باستخدام **REA — Reverse Engineer Anything** و`apktool` و`jadx` و`androguard`، مع GitHub Actions للفكّ والتحليل وإعادة البناء.
 
+> **لأي Agent أو مساهم جديد:** ابدأ بقراءة [`AGENTS.md`](AGENTS.md)؛ فيه سياق المشروع الكامل، خريطة الفروع والمخرجات، الأوامر الصحيحة، التشغيلات الموثقة، والقيود والأخطاء المعروفة.
+
 > حزمة الإدخال الأصلية منشورة في Release باسم `hahahhaha`:
 > https://github.com/ujs3t/youtube-music/releases/tag/hahahhaha
 
@@ -12,6 +14,7 @@ https://github.com/ujs3t/youtube-music/tree/decompiled
 
 ```
 decompiled/
+├── AGENTS.md             سياق المشروع الكامل لأي Agent (يُزامن عند النشر التالي)
 ├── apks/                 base.apk + Split APKs
 ├── apktool-out/          AndroidManifest + res + assets + smali — مصدر إعادة البناء
 ├── jadx-out/             كود Java مقروء للمراجعة — ليس مصدر بناء apktool
@@ -150,7 +153,7 @@ tools/venv/bin/python scripts/analyze.py work/base.apk --class com.example.SomeC
 
 ## المراجع
 
-- REA: https://github.com/morluto/rea — مرجع Android: `docs/android-applications-rea.md`
+- REA: https://github.com/morluto/rea — توثيق تحليل Android: https://github.com/morluto/rea/blob/main/docs/android-analysis.md
 - apktool: https://github.com/iBotPeaches/Apktool
 - jadx: https://github.com/skylot/jadx
 - androguard: https://github.com/androguard/androguard

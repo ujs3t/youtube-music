@@ -2,6 +2,8 @@
 
 سجلّ ملاحظات الهندسة العكسية هنا: ما تم اكتشافه، أين يوجد، وكيف يعمل.
 
+> للسياق التشغيلي الكامل وخريطة الفروع والأوامر وقيود البيئة، اقرأ [`../AGENTS.md`](../AGENTS.md) أولاً.
+
 ## Target
 
 | البند | القيمة |
@@ -19,16 +21,16 @@
 
 - محلياً: سلامة ZIP نجحت، و`base.apk` يحتوي 6 DEX.
 - SHA-256 لـ`base.apk`: `fa412d99a5736607d759de3fe557d98c830a584281371507240c55a1f9ac8082`.
-- تقرير androguard المحلي طابق الهوية والعدد: 38,092 كلاس، 35 صلاحية، 23 Activity و25 Service.
+- تقرير androguard المحلي طابق الهوية والعدد: 38,092 تعريف كلاس، و35 صلاحية عبر `get_permissions()`، و23 Activity و25 Service. المانيفست يحتوي أيضاً `RECORD_AUDIO` ضمن `uses-permission-sdk-23`.
 - نجح `inspect-android-package` عبر REA 6.7.0 في run `51991094865` باستخدام `REA_JADX_HEAP_MIB=4096` و`REA_JADX_OPERATION_TIMEOUT_MS=600000`.
 - نجحت عمليات `inspect-android-class` و`inspect-android-method` (`onCreate`) و`trace-android-references` على `MusicActivity` في التشغيلات `51992624178` و`51992627153` و`51992630032`.
-- اكتمل تحقّق الفكّ والنشر في run `51992831090` خلال 3m14s، وأنتج 36,260 ملف Java و41,102 ملفاً في `apktool-out`، مع فهرسي REA وDEX الكاملين.
+- اكتمل آخر تحقّق للفكّ والنشر في run `51993438157` خلال 3m28s تقريباً، وأنتج 36,260 ملف Java و41,102 ملفاً في `apktool-out`، مع فهرسي REA وDEX الكاملين.
 - نجحت إعادة البناء والتوقيع والتحقق بـ`apksigner` في run `51992316552` (Artifact: `rebuilt-apk`).
 
 ### اختلاف العدّادات والقيود
 
 - الخام DEX يحتوي **38,092 تعريف كلاس فريداً** عبر الستة ملفات، بينما يسجّل نموذج JADX داخل REA **36,277**. نطاق REA هو `top_level`. بعد توحيد بادئة `defpackage.` أصبح التقاطع 36,238 اسماً؛ هناك 39 اسماً مختلفاً/مولّداً في Jadx و1,854 تعريفاً خاماً لا يظهر بالاسم نفسه في نطاق REA. لذلك الفرق ليس دليلاً منفرداً على ملفات مفقودة.
-- المانيفست وandroguard يسجّلان 35 صلاحية. قائمة REA normalized تضيف `android.permission.RECORD_AUDIO` كمؤشر مشتق من الموفّر، لكنها غير موجودة في المانيفست المفكّك؛ لذلك لم تُحسب ضمن صلاحيات المانيفست.
+- المانيفست يحتوي 35 عنصر `uses-permission` وعنصر `uses-permission-sdk-23` واحد هو `android.permission.RECORD_AUDIO`، أي 36 declaration إجمالاً. دالة androguard `get_permissions()` تسرد 35 ولا تشمل عنصر sdk-23، بينما تتضمن قائمة REA normalized الـ36. الاختلاف في القراءة والإبلاغ وليس صلاحية إضافية مخترعة.
 - أنهى jadx بعملية خروج `1` بسبب **51 خطأ فكّ**، مع إنتاج 36,260 ملف Java. السجل محفوظ في `evidence/jadx.log`؛ استخدم smali في `apktool-out` للكلاسات التي فشل تمثيل Java لها.
 - التحقق هنا Static فقط: لم يُثبّت التطبيق أو يُشغَّل، وREA لم يتحقّق من التوقيع الأصلي (`signature_verification: not_performed`).
 
@@ -59,8 +61,8 @@ YouTube.Music_9.51.51.apks (80 MB total)
 - Min SDK 32, Target SDK 37
 - Main: `MusicActivity`
 
-### 2. Permissions (35)
-أبرزها: `INTERNET`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`,
+### 2. Permissions (36 manifest declarations)
+المانيفست يحتوي 35 `uses-permission` + واحد `uses-permission-sdk-23`؛ قائمة androguard المختصرة تعرض 35. أبرزها: `INTERNET`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`,
 `POST_NOTIFICATIONS`, `READ_MEDIA_AUDIO`, `BLUETOOTH_CONNECT`,
 `ACCESS_FINE_LOCATION`, `CAMERA`, `NFC`, `VIBRATE`,
 `RECEIVE_BOOT_COMPLETED`, `com.android.vending.BILLING`,
@@ -116,4 +118,4 @@ YouTube.Music_9.51.51.apks (80 MB total)
 
 | التاريخ | المصدر | النتيجة |
 |---|---|---|
-| | | |
+| 2026-12-26 | `decompiled:apktool-out` عبر run `51992316552` | نجح apktool + zipalign + debug signing + `apksigner verify`; Artifact `rebuilt-apk`. لم يُختبر على جهاز. |
