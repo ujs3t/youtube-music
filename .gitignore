@@ -1,0 +1,49 @@
+# ===== Tools & binaries =====
+tools/*.apks
+tools/*.apk
+tools/*.aab
+tools/venv/
+tools/*.jar
+
+# ===== Decompiled output =====
+decompiled/
+jadx-out/
+apktool-out/
+build/
+dist/
+*.apk
+*.apks
+*.aab
+
+# ===== REA =====
+rea/
+.evidence/
+*-evidence.json
+
+# ===== Node =====
+node_modules/
+package-lock.json
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# ===== Signing =====
+*.keystore
+*.jks
+*.key
+!debug.keystore
+
+# ===== OS / editor =====
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
+
+# ===== Misc =====
+*.log
+.env
