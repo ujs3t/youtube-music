@@ -3,7 +3,7 @@
 # REA deliberately does not download the provider itself.
 set -euo pipefail
 
-REA_VERSION="${REA_VERSION:-4.1.0}"
+REA_VERSION="${REA_VERSION:-6.7.0}"
 JADX_MCP_VERSION="0.7.1"
 JADX_MCP_SHA256="6e5eacf500b64292bfb73c49797c1958f6ee44646e43e868039ae7feb573ff75"
 DEST_DIR="${REA_ANDROID_HOME:-$HOME/.local/share/rea/android}"
@@ -16,7 +16,8 @@ have() { command -v "$1" >/dev/null 2>&1; }
 have curl || die "curl is required."
 have sha256sum || die "sha256sum is required."
 
-if ! have rea; then
+CURRENT_REA="$(rea --version 2>/dev/null || true)"
+if [ "$CURRENT_REA" != "$REA_VERSION" ]; then
   have npm || die "npm is required to install rea-agents@$REA_VERSION."
   npm install -g "rea-agents@$REA_VERSION"
 fi

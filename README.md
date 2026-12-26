@@ -25,19 +25,22 @@ decompiled/
 
 | الأداة | الدور | المتطلبات |
 |---|---|---|
-| **REA 4.1.0** | فحص الحزمة والكلاسات والميثودات وتتبّع المراجع | Node.js متوافق + Java 17+ + موفّر JADX |
+| **REA 6.7.0** | فحص الحزمة والكلاسات والميثودات وتتبّع المراجع | Node.js متوافق + Java 17+ + موفّر JADX |
 | **jadx-headless-mcp 0.7.1** | موفّر Android الذي تستخدمه أوامر REA؛ يثبّته السكربت ويتحقّق من SHA-256 | ملف JAR يوفّره المستخدم و`REA_JADX_MCP_JAR` |
 | **apktool 3.0.1** | فك المانيفست والموارد وsmali وإعادة البناء | Java 17+ |
 | **jadx 1.5.1** | إنتاج مصادر Java للمراجعة | Java 17+ |
 | **androguard** | تقرير Python مستقل: الهوية والصلاحيات والمكوّنات والمكتبات والسلاسل | Python 3.11+ |
 
-**مهم:** في REA 4.1.0 أوامر Android تستخدم موفّر `jadx-headless-mcp`؛ هي ليست أوامر DEX مباشرة بلا Java. كما أن أعلامها هي `--format` و `--overload-index` و `--method-name`، وليس `--detail` أو `--limit` أو `--evidence_output`.
+**مهم:** في REA 6.7.0 أوامر Android تستخدم موفّر `jadx-headless-mcp`؛ هي ليست أوامر DEX مباشرة بلا Java. كما أن أعلامها هي `--format` و `--overload-index` و `--method-name`، وليس `--detail` أو `--limit` أو `--evidence_output`.
 
-REA 4.1.0 يحدّد heap بـ512MiB داخلياً ولا يكفي لهذه الحزمة. لذلك يمرّر `scripts/run-rea.sh` أوامر REA عبر غطاء JDK يستبدل `-Xmx` بالقيمة `REA_JAVA_HEAP` (الافتراضي `4g`). لتغييرها:
+الافتراضي في REA هو مهلة 120 ثانية وقد لا تكفي لتحميل هذه الحزمة. لذلك يضبط `scripts/run-rea.sh` الذاكرة إلى 4096MiB والمهلة إلى 600000ms عبر إعدادات REA الأصلية. لتغييرهما:
 
 ```bash
-export REA_JAVA_HEAP=6g   # فقط إذا كانت ذاكرة الجهاز تسمح
+export REA_JADX_HEAP_MIB=6144          # فقط إذا كانت ذاكرة الجهاز تسمح
+export REA_JADX_OPERATION_TIMEOUT_MS=900000
 ```
+
+الإصدار 6.7.0 هو الأحدث المتوافق مع Node `22.22.3` في بيئة العمل؛ لا ترقِّ إلى 6.8+ دون Node الذي يطلبه.
 
 ## الإعداد المحلي
 
