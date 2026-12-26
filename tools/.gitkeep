@@ -1,0 +1,8 @@
+# Place the APKS bundle here:
+#   YouTube.Music_9.51.51.apks
+#
+# Or download it from the release:
+#   gh release download hahahhaha --repo ujs3t/youtube-music \
+#     --pattern "YouTube.Music_9.51.51.apks" --output tools/
+#
+# Then run:  ./scripts/decompile.sh
