@@ -41,10 +41,10 @@ echo "Base APK: $BASE_APK"
 step "2/6  REA — package inspection"
 if have rea && have java && [ -f "$PROVIDER_JAR" ]; then
   export REA_JADX_MCP_JAR="$PROVIDER_JAR"
-  if ! rea inspect-android-package "$BASE_APK" --format json \
-    > "$WORK/rea-package.json" 2> "$WORK/rea-package.log"; then
-    echo "WARN: REA package inspection failed:" >&2
-    cat "$WORK/rea-package.log" >&2
+  if ! bash "$ROOT/scripts/run-rea.sh" \
+    "$WORK/rea-package.json" "$WORK/rea-package.log" \
+    inspect-android-package "$BASE_APK"; then
+    echo "WARN: REA package inspection failed (see above)." >&2
   fi
 else
   echo "WARN: REA needs Node.js, Java 17+, and jadx-headless-mcp 0.7.1."
@@ -72,10 +72,10 @@ fi
 step "5/6  REA — class inventory (names containing 'music')"
 if have rea && have java && [ -f "$PROVIDER_JAR" ]; then
   export REA_JADX_MCP_JAR="$PROVIDER_JAR"
-  if ! rea search-android-classes "$BASE_APK" "music" --format json \
-    > "$WORK/rea-classes.json" 2> "$WORK/rea-classes.log"; then
-    echo "WARN: REA class search failed:" >&2
-    cat "$WORK/rea-classes.log" >&2
+  if ! bash "$ROOT/scripts/run-rea.sh" \
+    "$WORK/rea-classes.json" "$WORK/rea-classes.log" \
+    search-android-classes "$BASE_APK" "music"; then
+    echo "WARN: REA class search failed (see above)." >&2
   fi
 else
   echo "WARN: REA provider is not configured — skipping class inventory."

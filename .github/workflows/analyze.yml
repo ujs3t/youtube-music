@@ -86,7 +86,7 @@ jobs:
           OUT="$PWD/work/rea-$OP.json"
           LOG="$PWD/work/rea-$OP.log"
           run_rea() {
-            rea "$@" --format json >"$OUT" 2>"$LOG"
+            bash scripts/run-rea.sh "$OUT" "$LOG" "$@"
           }
           require_query() {
             if [ -z "$QUERY" ]; then
@@ -126,8 +126,6 @@ jobs:
               exit 1 ;;
           esac
 
-          cat "$LOG"
-          python3 -m json.tool "$OUT" >/dev/null
           ls -lh "$OUT" "$LOG"
 
       - name: Upload REA result

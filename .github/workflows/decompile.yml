@@ -124,9 +124,8 @@ jobs:
           set -euo pipefail
           BASE_APK="$(pwd)/$(find work -maxdepth 2 -name 'base.apk' | head -1)"
           echo "Base APK: $BASE_APK"
-          rea inspect-android-package "$BASE_APK" --format json \
-            > work/rea-package.json 2> work/rea-package.log
-          cat work/rea-package.log
+          bash scripts/run-rea.sh "$PWD/work/rea-package.json" "$PWD/work/rea-package.log" \
+            inspect-android-package "$BASE_APK"
           ls -lh work/
 
       - name: apktool — decode resources & manifest
@@ -150,9 +149,8 @@ jobs:
         run: |
           set -euo pipefail
           BASE_APK="$(pwd)/$(find work -maxdepth 2 -name 'base.apk' | head -1)"
-          rea search-android-classes "$BASE_APK" "music" --format json \
-            > work/rea-classes.json 2> work/rea-classes.log
-          cat work/rea-classes.log
+          bash scripts/run-rea.sh "$PWD/work/rea-classes.json" "$PWD/work/rea-classes.log" \
+            search-android-classes "$BASE_APK" "music"
           ls -lh work/
 
       - name: androguard — static analysis report
