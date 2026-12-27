@@ -40,6 +40,8 @@ jobs:
           sparse-checkout: |
             apktool-out
             decompiled/apktool-out
+            apks
+            decompiled/apks
 
       - name: Checkout Liquid Glass patch
         if: ${{ inputs.apply_liquid_glass == 'true' }}
@@ -118,6 +120,65 @@ jobs:
           fi
           ls -lh build/
 
+      - name: Merge original configuration splits into a standalone APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p work/merge-input work/original-bundle
+
+          # The decoded base APK is not installable on its own when its manifest
+          # declares requiredSplitTypes. Keep the original Arabic and xhdpi
+          # configuration splits and merge their resource tables as well.
+          find_original_split() {
+            local name="$1"
+            local candidate
+            for candidate in \
+              "$PWD/apks/$name" \
+              "$PWD/decompiled/apks/$name"; do
+              if [ -f "$candidate" ]; then
+                printf '%s\n' "$candidate"
+                return 0
+              fi
+            done
+            if [ -d work/original-bundle/extracted ]; then
+              candidate="$(find work/original-bundle/extracted -type f -name "$name" -print -quit)"
+              if [ -n "$candidate" ]; then
+                printf '%s\n' "$candidate"
+                return 0
+              fi
+            fi
+            return 1
+          }
+
+          if ! find_original_split split_config.xhdpi.apk >/dev/null || \
+             ! find_original_split split_config.ar.apk >/dev/null; then
+            # This fallback is used when decompile_run_id supplied only the
+            # decoded sources artifact rather than the original apks/ directory.
+            gh release download hahahhaha \
+              --repo "$GITHUB_REPOSITORY" \
+              --pattern YouTube.Music_9.51.51.apks \
+              --output work/original-bundle/YouTube.Music_9.51.51.apks
+            unzip -q work/original-bundle/YouTube.Music_9.51.51.apks \
+              -d work/original-bundle/extracted
+          fi
+
+          XHDPI="$(find_original_split split_config.xhdpi.apk)"
+          AR="$(find_original_split split_config.ar.apk)"
+          cp build/rebuilt-unsigned.apk work/merge-input/base.apk
+          cp "$XHDPI" work/merge-input/split_config.xhdpi.apk
+          cp "$AR" work/merge-input/split_config.ar.apk
+
+          curl -fsSL --retry 3 -o /tmp/APKEditor.jar \
+            https://github.com/REAndroid/APKEditor/releases/download/V1.4.9/APKEditor-1.4.9.jar
+          java -Xmx4g -jar /tmp/APKEditor.jar m \
+            -i work/merge-input \
+            -o build/rebuilt-merged-unsigned.apk \
+            -clean-meta -validate-modules -extractNativeLibs false \
+            2>&1 | tee build/apkeditor-merge.log
+          test -s build/rebuilt-merged-unsigned.apk
+          ls -lh build/rebuilt-unsigned.apk build/rebuilt-merged-unsigned.apk
+
       - name: Zipalign + sign (debug keystore)
         run: |
           set -euo pipefail
@@ -127,7 +188,7 @@ jobs:
             -keystore debug.keystore -storepass android -keypass android \
             -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US" 2>/dev/null
-          "$BUILD_TOOLS/zipalign" -p -f 4 build/rebuilt-unsigned.apk build/rebuilt-aligned.apk
+          "$BUILD_TOOLS/zipalign" -p -f 4 build/rebuilt-merged-unsigned.apk build/rebuilt-aligned.apk
           "$BUILD_TOOLS/apksigner" sign \
             --ks debug.keystore --ks-pass pass:android --key-pass pass:android \
             --out build/YouTubeMusic-rebuilt.apk build/rebuilt-aligned.apk
