@@ -1,0 +1,9 @@
+{
+  "name": "yt-music-re-mcp",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Local MCP tooling for the YouTube Music RE workspace (not published).",
+  "dependencies": {
+    "mobile-re-mcp": "1.3.0"
+  }
+}

@@ -148,6 +148,10 @@ decompiled/
 | `scripts/decompile.sh` | مسار فكّ محلي: unzip → REA → apktool → jadx → REA classes → androguard |
 | `scripts/analyze.py` | تحليل APK/DEX بـandroguard دون بناء XREF للتقرير العادي |
 | `scripts/rebuild.sh` | بناء apktool محلياً ثم zipalign والتوقيع بـdebug key والتحقق |
+| `scripts/setup-mcp.sh` | تثبيت خادمي MCP (`apktool-mcp-server`, `mobile-re-mcp`) + jdk4py + apktool JAR، وكتابة `.mcp.json`، ثم التحقق |
+| `scripts/mcp-probe.py` | عميل MCP عبر stdio: handshake و`tools/list` و`tools/call` لأي خادم في `.mcp.json` |
+| `docs/MCP.md` | أدوات كل خادم، فائدته، النتائج الموثقة، والقيود المحلية |
+| `tools/bin/apktool` | غلاف apktool: Java من `jdk4py` + JAR من `tools/vendor` (على PATH عبر `.mcp.json`) |
 | `.github/workflows/decompile.yml` | الفكّ الكامل والنشر على `decompiled` ورفع Artifacts |
 | `.github/workflows/analyze.yml` | عملية REA عند الطلب ورفع نتيجتها |
 | `.github/workflows/rebuild.yml` | إعادة بناء مصدر `apktool-out` وتوقيعه ورفع APK |
@@ -164,8 +168,12 @@ decompiled/
 | Provider SHA-256 | `6e5eacf500b64292bfb73c49797c1958f6ee44646e43e868039ae7feb573ff75` |
 | Java في CI | Temurin 17؛ مطلوب full JDK وليس JRE فقط |
 | Node في sandbox | `v22.22.3` |
-| apktool | `3.0.1` |
+| apktool (CI) | `3.0.1` |
+| apktool (محلي عبر `tools/bin/apktool`) | `2.9.3` — مرآة npm لأن ملفات Release محجوبة |
 | jadx المستقل | `1.5.1` |
+| Java المحلي | `jdk4py` Temurin 25 داخل `tools/venv` (لا Java نظام) |
+| خادم MCP: apktool | `apktool-mcp-server==3.0.0` (PyPI) — 16 أداة |
+| خادم MCP: mobile-re | `mobile-re-mcp@1.3.0` (npm) — 14 أداة؛ الشق الديناميكي `android-re-mcp` غير قابل للتشغيل هنا |
 | Python | 3.11 |
 | androguard المحلي | `4.1.4` داخل `tools/venv` |
 
@@ -180,9 +188,16 @@ REA 6.7.0 هو الأحدث الذي تم التحقق من توافقه مع No
 ### حالة البيئة المحلية الحالية
 
 - Node وREA وPython/androguard متوفرة.
-- `java` غير مثبت حالياً على PATH في sandbox.
-- لذلك لا تشغّل REA/Android أو apktool/jadx محلياً وتتوقع نجاحها هنا؛ المسار الكامل المؤكد هو GitHub Actions.
-- ملف `work/base.apk` قد يكون موجوداً محلياً لكنه ignored ومؤقت.
+- **`java` النظام غير مثبت**، لكن `tools/venv` يحتوي `jdk4py` (Temurin 25) ويغلفه
+  `tools/bin/apktool` و`tools/bin/apksigner`. لذلك **apktool يعمل محلياً الآن**
+  (الإصدار 2.9.3، انظر docs/MCP.md «القيود»)، بينما **REA/jadx/aapt2/zipalign لا تزال
+  بلا runtime محلي** والمسار المؤكد لها هو GitHub Actions.
+- خادما MCP جاهزان: `apktool` (16 أداة) و`mobile-re` (14 أداة) عبر `.mcp.json`
+  و`bash scripts/setup-mcp.sh`؛ التفاصيل في [`docs/MCP.md`](docs/MCP.md).
+- لا جهاز Android في sandbox: لا `adb` ولا `Frida` ولا `mitmproxy`، فأي تحليل ديناميكي
+  يجب أن يكون خارج هذه البيئة.
+- ملف `work/base.apk` قد يكون موجوداً محلياً لكنه ignored ومؤقت. `tools/base.apk`
+  هو نسخة محلية (ignored) تم التحقق منها بحجم 83,118,268 بايت و2946 مدخلاً.
 
 ## 7. الإعداد المحلي الصحيح
 

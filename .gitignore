@@ -3,6 +3,7 @@ tools/*.apks
 tools/*.apk
 tools/*.aab
 tools/venv/
+tools/vendor/
 tools/*.jar
 
 # ===== Decompiled output =====

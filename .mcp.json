@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "apktool": {
+      "command": "/home/user/youtube-music/tools/venv/bin/apktool-mcp",
+      "args": ["--workspace", "/home/user/youtube-music/artifacts/apktool-mcp", "--timeout", "900"],
+      "env": {
+        "APKTOOL_WORKSPACE": "/home/user/youtube-music/artifacts/apktool-mcp",
+        "APKTOOL_JAR": "/home/user/youtube-music/tools/vendor/apktool-2.9.3.jar",
+        "APKTOOL_XMX": "2560m",
+        "PATH": "/home/user/youtube-music/tools/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+      }
+    },
+    "mobile-re": {
+      "command": "/home/user/youtube-music/tools/mcp/node_modules/.bin/mobile-re-mcp",
+      "args": [],
+      "env": {
+        "PATH": "/home/user/youtube-music/tools/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "APKTOOL_JAR": "/home/user/youtube-music/tools/vendor/apktool-2.9.3.jar",
+        "APKTOOL_XMX": "2560m",
+        "MOBILE_RE_MCP_ALLOWED_DIRS": "/home/user/youtube-music/tools:/home/user/youtube-music/artifacts:/tmp",
+        "MOBILE_RE_MCP_MAX_FILE_MB": "4096",
+        "MOBILE_RE_MCP_MAX_ENTRY_MB": "512"
+      }
+    }
+  }
+}

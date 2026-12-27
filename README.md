@@ -33,6 +33,10 @@ decompiled/
 | **apktool 3.0.1** | فك المانيفست والموارد وsmali وإعادة البناء | Java 17+ |
 | **jadx 1.5.1** | إنتاج مصادر Java للمراجعة | Java 17+ |
 | **androguard** | تقرير Python مستقل: الهوية والصلاحيات والمكوّنات والمكتبات والسلاسل | Python 3.11+ |
+| **apktool-mcp-server 3.0.0** (`apktool`) | خادم MCP: فكّ/تعديل smali والموارد/إعادة بناء — 16 أداة | `tools/bin/apktool` على PATH + Java |
+| **mobile-re-mcp 1.3.0** (`mobile-re`) | خادم MCP: تحليل أمني ثابت لملف APK/IPA — صلاحيات، مكوّنات مصدّرة، أسرار، `.so`، مقارنة builds — 14 أداة | Node 22+ (ويستدعي apktool عند الحاجة) |
+
+الخادمان مربوطان في [`.mcp.json`](.mcp.json) وتفاصيلهما وفوائدهما في [`docs/MCP.md`](docs/MCP.md).
 
 **مهم:** في REA 6.7.0 أوامر Android تستخدم موفّر `jadx-headless-mcp`؛ هي ليست أوامر DEX مباشرة بلا Java. كما أن أعلامها هي `--format` و `--overload-index` و `--method-name`، وليس `--detail` أو `--limit` أو `--evidence_output`.
 
@@ -64,6 +68,10 @@ tools/venv/bin/pip install androguard
 
 # 4) ثبّت apktool وjadx وضعهما على PATH، ثم ضع حزمة APKS وشغّل:
 ./scripts/decompile.sh tools/YouTube.Music_9.51.51.apks
+
+# 5) خوادم MCP (apktool-mcp-server + mobile-re-mcp) مع التحقّق الذاتي:
+bash scripts/setup-mcp.sh
+python3 scripts/mcp-probe.py --all
 ```
 
 روابط الأدوات:

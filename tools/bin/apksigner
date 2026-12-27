@@ -1,0 +1,18 @@
+#!/bin/sh
+# apksigner wrapper (JAR bundled alongside apktool in tools/vendor).
+set -eu
+
+BIN_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+TOOLS_DIR=$(dirname -- "$BIN_DIR")
+REPO_DIR=$(dirname -- "$TOOLS_DIR")
+
+JAVA_BIN="${APKTOOL_JAVA:-}"
+if [ -z "$JAVA_BIN" ]; then
+    JAVA_BIN="$("$REPO_DIR/tools/venv/bin/python" -c 'from jdk4py import JAVA; print(JAVA)' 2>/dev/null || true)"
+fi
+if [ -z "$JAVA_BIN" ] || [ ! -x "$JAVA_BIN" ]; then
+    JAVA_BIN="$(command -v java || true)"
+    [ -n "$JAVA_BIN" ] || { echo "apksigner wrapper: no Java runtime." >&2; exit 127; }
+fi
+
+exec "$JAVA_BIN" -Xmx"${APKSIGNER_XMX:-1024m}" -jar "$TOOLS_DIR/vendor/apksigner.jar" "$@"
