@@ -1,0 +1,98 @@
+name: Liquid Glass APK
+
+# Rebuild YouTube Music 9.51.51 from the decompiled reference with the scoped
+# mini-player/bottom-navigation Liquid Glass patch. The patch is applied to a
+# fresh checkout of the decompiled ref; no decompiled files are duplicated here.
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Git ref containing apktool-out/ (default: decompiled)"
+        required: false
+        default: "decompiled"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout Liquid Glass patch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          path: patch
+          fetch-depth: 1
+
+      - name: Checkout decompiled sources
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref }}
+          path: source
+          fetch-depth: 1
+          sparse-checkout: |
+            apktool-out
+
+      - name: Apply Liquid Glass patch
+        run: |
+          set -euo pipefail
+          git -C source apply --check ../patch/patches/liquid-glass.patch
+          git -C source apply ../patch/patches/liquid-glass.patch
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install apktool
+        run: |
+          set -euo pipefail
+          APKTOOL_VER="3.0.1"
+          curl -fsSL --retry 3 -o /tmp/apktool.jar \
+            "https://github.com/iBotPeaches/Apktool/releases/download/v${APKTOOL_VER}/apktool_${APKTOOL_VER}.jar"
+          cat > /tmp/apktool <<'EOF'
+          #!/bin/sh
+          exec java -jar /tmp/apktool.jar "$@"
+          EOF
+          chmod +x /tmp/apktool
+          sudo mv /tmp/apktool /usr/local/bin/apktool
+          apktool --version
+
+      - name: Rebuild with apktool
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          apktool b source/apktool-out -o build/rebuilt-unsigned.apk
+          ls -lh build/
+
+      - name: Zipalign + sign (debug keystore)
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -1)"
+          echo "Build tools: $BUILD_TOOLS"
+          keytool -genkeypair -v \
+            -keystore debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US" 2>/dev/null
+          "$BUILD_TOOLS/zipalign" -p -f 4 \
+            build/rebuilt-unsigned.apk build/rebuilt-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks debug.keystore --ks-pass pass:android --key-pass pass:android \
+            --out build/YouTubeMusic-liquid-glass.apk build/rebuilt-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs \
+            build/YouTubeMusic-liquid-glass.apk
+          "$BUILD_TOOLS/zipalign" -c -v 4 build/YouTubeMusic-liquid-glass.apk
+          ls -lh build/
+
+      - name: Upload Liquid Glass APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: liquid-glass-apk
+          path: build/YouTubeMusic-liquid-glass.apk
+          if-no-files-found: error
+          retention-days: 90
