@@ -154,15 +154,6 @@
                  </LinearLayout>
                  <FrameLayout android:id="@id/mini_player_view_pager_container" android:layout_width="match_parent" android:layout_height="match_parent">
                      <FrameLayout android:id="@id/mini_player_view_pager_item" android:fadingEdge="horizontal" android:layout_width="match_parent" android:layout_height="match_parent" android:requiresFadingEdge="horizontal" />
-@@ -58,7 +58,7 @@
-             <com.google.android.apps.youtube.music.watchpage.MusicPlaybackControls android:id="@id/music_playback_controls" android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" />
-         </FrameLayout>
-         <include layout="@layout/player_bottom_sheet" />
--        <androidx.cardview.widget.CardView android:id="@id/watch_fragment_container" android:layout_width="0.0dp" android:layout_height="0.0dp" yt:cardBackgroundColor="@android:color/transparent" yt:cardElevation="0.0dp">
-+        <androidx.cardview.widget.CardView android:id="@id/watch_fragment_container" android:layout_width="0.0dp" android:layout_height="0.0dp" yt:cardBackgroundColor="#33FFFFFF" yt:cardElevation="2.0dp">
-             <fragment android:name="com.google.android.apps.youtube.music.watch.WatchFragment" android:id="@id/watch_fragment" android:layout_width="match_parent" android:layout_height="match_parent" />
-         </androidx.cardview.widget.CardView>
-         <FrameLayout android:id="@id/player_view_pager_container" android:layout_width="match_parent" android:layout_height="match_parent" />
 --- a/apktool-out/res/layout/watch_while_layout_player.xml
 +++ b/apktool-out/res/layout/watch_while_layout_player.xml
 @@ -22,14 +22,14 @@
@@ -192,15 +183,6 @@
              </LinearLayout>
              <FrameLayout android:id="@id/mini_player_view_pager_container" android:layout_width="match_parent" android:layout_height="match_parent">
                  <FrameLayout android:id="@id/mini_player_view_pager_item" android:fadingEdge="horizontal" android:layout_width="match_parent" android:layout_height="match_parent" android:requiresFadingEdge="horizontal" />
-@@ -55,7 +55,7 @@
-         <com.google.android.apps.youtube.music.watchpage.MusicPlaybackControls android:id="@id/music_playback_controls" android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" />
-     </FrameLayout>
-     <include layout="@layout/player_bottom_sheet" />
--    <androidx.cardview.widget.CardView android:id="@id/watch_fragment_container" android:layout_width="0.0dp" android:layout_height="0.0dp" yt:cardBackgroundColor="@android:color/transparent" yt:cardElevation="0.0dp">
-+    <androidx.cardview.widget.CardView android:id="@id/watch_fragment_container" android:layout_width="0.0dp" android:layout_height="0.0dp" yt:cardBackgroundColor="#33FFFFFF" yt:cardElevation="2.0dp">
-         <fragment android:name="com.google.android.apps.youtube.music.watch.WatchFragment" android:id="@id/watch_fragment" android:layout_width="match_parent" android:layout_height="match_parent" />
-     </androidx.cardview.widget.CardView>
-     <FrameLayout android:id="@id/player_view_pager_container" android:layout_width="match_parent" android:layout_height="match_parent" />
 --- a/apktool-out/res/values/dimens.xml
 +++ b/apktool-out/res/values/dimens.xml
 @@ -2276,7 +2276,8 @@
