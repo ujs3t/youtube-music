@@ -21,7 +21,43 @@
     }
   ],
   "colors": [],
-  "files": [],
+  "files": [
+    {
+      "src": "files/res/drawable/zmusic_pivot_glass.xml",
+      "dest": "res/drawable/zmusic_pivot_glass.xml",
+      "note": "glass pill for the bottom navigation (new drawable)"
+    },
+    {
+      "src": "files/res/drawable/zmusic_mini_player_glass.xml",
+      "dest": "res/drawable/zmusic_mini_player_glass.xml",
+      "note": "glass surface for the floating mini player (new drawable)"
+    },
+    {
+      "src": "files/res/anim/zmusic_spring.xml",
+      "dest": "res/anim/zmusic_spring.xml",
+      "note": "elastic settle curve (new interpolator)"
+    },
+    {
+      "src": "files/res/anim/fragment_fast_out_extra_slow_in.xml",
+      "dest": "res/anim/fragment_fast_out_extra_slow_in.xml",
+      "note": "app-wide fragment easing -> spring"
+    },
+    {
+      "src": "files/res/anim/design_bottom_sheet_slide_in.xml",
+      "dest": "res/anim/design_bottom_sheet_slide_in.xml",
+      "note": "player sheet arrival uses the spring curve"
+    },
+    {
+      "src": "files/res/layout/pivot_bar.xml",
+      "dest": "res/layout/pivot_bar.xml",
+      "note": "TabLayout background -> zmusic_pivot_glass"
+    },
+    {
+      "src": "files/res/layout/swipeable_mini_player_item_container.xml",
+      "dest": "res/layout/swipeable_mini_player_item_container.xml",
+      "note": "mini player floats: margins + 22dp glass + elevation + rounded art"
+    }
+  ],
   "smali": [],
   "remove": []
 }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  zMusic patch: the player sheet entered with fast_out_linear_in and a plain
+  20%p slide. Swapping in the spring pathInterpolator makes the same keyframes
+  overshoot past their target (the curve goes above y=1) — that is the rubbery
+  arrival, for free, with no extra frames and no code change.
+-->
+<set android:interpolator="@anim/zmusic_spring" android:duration="@integer/bottom_sheet_slide_duration"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <translate android:fromYDelta="20.000004%p" android:toYDelta="0.0" />
+    <alpha android:fromAlpha="0.0" android:toAlpha="1.0" />
+</set>

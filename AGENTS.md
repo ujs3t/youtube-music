@@ -159,6 +159,8 @@ decompiled/
 | `scripts/build-zmusic.sh` | خط كامل: fetch → decode → apply-patches → build → zipalign → sign → verify → `BUILD.json` |
 | `scripts/zipalign.py` | محاذاة ZIP بـPython (`.so` على 4096 لـ`extractNativeLibs=false`) لأن build-tools غير متوفرة |
 | `docs/ZMUSIC.md` | خريطة أسطح التعديل + نظام الرقع التراكمي + قواعد التوقيع الآمن والمخاطر |
+| `docs/LIQUID-GLASS-ANDROID.md` | تحويل مهارة Liquid Glass من Web إلى Android: طبقات 0-3، AGSL، منحنى الربيع، وميزانية الأداء | 
+| `zmusic/files/` | ملفات بديلة ملتزَمة (drawables/anims/layouts) تُحقن عبر قواعد `files` |
 | `.github/workflows/decompile.yml` | الفكّ الكامل والنشر على `decompiled` ورفع Artifacts |
 | `.github/workflows/analyze.yml` | عملية REA عند الطلب ورفع نتيجتها |
 | `.github/workflows/rebuild.yml` | إعادة بناء مصدر `apktool-out` وتوقيعه ورفع APK |

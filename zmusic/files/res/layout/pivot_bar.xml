@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  zMusic patch: PivotBar (bottom navigation) was a full-bleed opaque strip
+  (android:background="@color/ytm_color_grey_12" = #ff1d1d1d). Pointed at the
+  glass layer-list instead: the insets inside the drawable turn it into a
+  floating pill and the content scrolls visibly underneath it.
+  Only android:background changed — ids, TabLayout attrs and namespaces kept
+  byte-identical so nothing else in the view tree is affected.
+-->
+<com.google.android.material.tabs.TabLayout android:layout_gravity="bottom" android:id="@id/pivot_bar" android:background="@drawable/zmusic_pivot_glass" android:visibility="invisible" android:layout_width="fill_parent" android:layout_height="wrap_content" yt:tabGravity="fill" yt:tabIndicatorHeight="0.0dip" yt:tabMaxWidth="0.0dip" yt:tabUnboundedRipple="true"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:yt="http://schemas.android.com/apk/res-auto" />

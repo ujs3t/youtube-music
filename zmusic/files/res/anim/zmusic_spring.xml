@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  zMusic — elastic (iOS-style) settle curve, single source of truth.
+  Structure mirrors the platform easing this replaces: a monotonic-x
+  pathInterpolator, so PathInterpolator stays cheap (no solver, no per-frame
+  sampling cost beyond the bezier split).
+
+  Shape: fast launch -> overshoot ~7% above target -> short plateau -> settle.
+  That last 0.06 overshoot is the "rubber" feel; keeping the plateau under 0.15
+  of the path avoids the wobble reading as a bug on slow panels.
+-->
+<pathInterpolator android:pathData="M 0,0 C 0.09, 0.62, 0.22, 1.07, 0.40, 1.07 C 0.58, 1.07, 0.72, 1.01, 1, 1"
+  xmlns:android="http://schemas.android.com/apk/res/android" />

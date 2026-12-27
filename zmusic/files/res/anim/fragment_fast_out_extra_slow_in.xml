@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  zMusic — replaces the Material "fast out, extra slow in" easing used by every
+  fragment transition (res/animator/fragment_{open,close}_{enter,exit}.xml).
+  Same curve as zmusic_spring but kept as its own file so the app-wide elastic
+  feel can be reverted by deleting one rule from zmusic/patches.json.
+-->
+<pathInterpolator android:pathData="M 0,0 C 0.09, 0.62, 0.22, 1.07, 0.40, 1.07 C 0.58, 1.07, 0.72, 1.01, 1, 1"
+  xmlns:android="http://schemas.android.com/apk/res/android" />

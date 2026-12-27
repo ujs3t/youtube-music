@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  zMusic patch: the mini player was a flat bar (CardView, transparent, 0dp
+  elevation, filling the width). Now it floats: 12dp side margins + 8dp top,
+  22dp glass surface, real elevation shadow, and a rounded thumbnail well
+  (16dp) so the album art reads as a capsule inside the pill.
+  Only geometry/elevation/background changed; every @id, dimen reference,
+  text style and typography token is untouched.
+-->
+<FrameLayout android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.cardview.widget.CardView android:id="@id/card_view_container" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_marginLeft="12.0dip" android:layout_marginTop="8.0dip" android:layout_marginRight="12.0dip" android:layout_marginBottom="4.0dip" android:background="@drawable/zmusic_mini_player_glass" app:cardBackgroundColor="@android:color/transparent" app:cardCornerRadius="22.0dip" app:cardElevation="7.0dip" app:cardMaxElevation="10.0dip">
+        <LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="fill_parent">
+            <androidx.cardview.widget.CardView android:id="@id/swipeable_mini_player_thumbnail_container" android:focusable="false" android:clickable="false" android:layout_width="@dimen/mini_player_watch_fragment_length" android:layout_height="@dimen/mini_player_watch_fragment_length" android:layout_marginStart="@dimen/item_large_spacing" android:layout_marginEnd="@dimen/item_large_spacing" app:cardBackgroundColor="@android:color/transparent" app:cardCornerRadius="16.0dip" app:cardElevation="0.0dip" app:cardPreventCornerOverlap="false" app:cardUseCompatPadding="false">
+                <ImageView android:id="@id/swipeable_mini_player_thumbnail" android:layout_width="fill_parent" android:layout_height="fill_parent" android:importantForAccessibility="no" />
+            </androidx.cardview.widget.CardView>
+            <LinearLayout android:orientation="vertical" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0">
+                <com.google.android.libraries.youtube.common.ui.YouTubeTextView android:textColor="@color/ytm_color_white" android:id="@id/swipeable_mini_player_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scrollHorizontally="true" android:singleLine="true" android:marqueeRepeatLimit="marquee_forever" android:textAlignment="viewStart" app:typographyAppearanceToken="?yt_sys_typography_typestack_body_m_heavy" style="@style/YtmTitle02" />
+                <com.google.android.libraries.youtube.common.ui.YouTubeTextView android:textColor="@color/ytm_text_color_secondary_translucent" android:id="@id/swipeable_mini_player_subtitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textAlignment="viewStart" app:typographyAppearanceToken="?yt_sys_typography_typestack_body_m_default" style="@style/YtmSubtitle01" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+</FrameLayout>

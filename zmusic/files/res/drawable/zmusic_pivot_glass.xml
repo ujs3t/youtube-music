@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  zMusic — Liquid Glass, bottom navigation (PivotBar)
+  Ported from the web skill (see docs/LIQUID-GLASS-ANDROID.md). The web version
+  rasterises an SDF displacement map on the CPU; on Android the same look is built
+  from GPU-cheap primitives, in the same order the skill composes them:
+
+    1. body tint          -> rgba(255,255,255,.06)-equivalent dark wash
+    2. specular sheen     -> the convexSquircle highlight band (top-lit, angle 55°)
+    3. rim light          -> the 1px inner shadow, mirrored as a light stroke
+  Blur/refraction itself is layered on top at runtime (RenderEffect / RuntimeShader)
+  because a drawable cannot sample the backdrop — see the Android skill for the
+  exact API tiers. Insets create the floating pill without touching layout params.
+-->
+<layer-list
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- soft drop: substitutes for the elevation shadow iOS gets from the blur -->
+    <item android:left="14.0dp" android:right="14.0dp" android:top="2.0dp" android:bottom="4.0dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="32.0dp" />
+            <gradient android:angle="270.0" android:startColor="#26000000" android:endColor="#40000000" android:type="linear" />
+        </shape>
+    </item>
+    <!-- glass body -->
+    <item android:left="14.0dp" android:right="14.0dp" android:top="4.0dp" android:bottom="10.0dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="30.0dp" />
+            <solid android:color="#59141416" />
+        </shape>
+    </item>
+    <!-- specular sheen: bright at the top edge, gone by 55% of the height -->
+    <item android:left="14.0dp" android:right="14.0dp" android:top="4.0dp" android:bottom="10.0dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="30.0dp" />
+            <gradient android:angle="270.0" android:startColor="#2EFFFFFF" android:centerColor="#0AFFFFFF" android:endColor="#00FFFFFF" android:centerY="0.45" android:type="linear" />
+        </shape>
+    </item>
+    <!-- rim light: the inner-shadow analogue, stronger where the light hits -->
+    <item android:left="14.0dp" android:right="14.0dp" android:top="4.0dp" android:bottom="10.0dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="30.0dp" />
+            <stroke android:width="1.0dp" android:color="#3DFFFFFF" />
+        </shape>
+    </item>
+</layer-list>
