@@ -50,3 +50,6 @@ Thumbs.db
 # ===== Misc =====
 *.log
 .env
+
+# ===== Local download server =====
+serve/
