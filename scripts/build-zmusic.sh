@@ -56,6 +56,13 @@ UNSIGNED="$OUT/$BRAND_NAME-unsigned.apk"
 SIGNED="$OUT/$BRAND_NAME-signed.apk"
 REPORT="$OUT/BUILD.json"
 
+# ---------------------------------------------------------------- 0) input
+if [[ ! -f "$APK" ]]; then
+  log "input APK missing (sandbox wipe) — fetching and verifying"
+  bash "$REPO_DIR/scripts/fetch-base-apk.sh" "$APK"
+fi
+[[ -f "$APK" ]] || fail "no input APK at $APK"
+
 # ---------------------------------------------------------------- 1) decode
 if [[ $DO_CLEAN == 1 || ! -f "$PROJ/apktool.yml" ]]; then
   log "decoding $APK"
@@ -65,15 +72,22 @@ else
   log "reusing decoded project $PROJ (use --clean to redo)"
 fi
 
-# ------------------------------------------------------------- 2) rebrand
-if [[ $DO_BRAND == 1 ]]; then
-  log "branding as '$BRAND_NAME' (resources only)"
-  python3 "$REPO_DIR/scripts/brand.py" "$PROJ" \
-    --name "$BRAND_NAME" --launcher-name "$LAUNCHER_NAME" \
-    --sweep "YouTube Music=$BRAND_NAME" \
-    --report "$OUT/brand-report.json" | tail -3
+# --------------------------------------------- 2) patches (manifest + brand)
+# The patch engine aborts on any rule that matches nothing, so a half-patched APK
+# can never be built by accident.
+if [[ -f "$REPO_DIR/zmusic/patches.json" || $DO_BRAND == 1 ]]; then
+  log "applying zmusic/patches.json (+ name override '$BRAND_NAME')"
+  SET_ARGS=()
+  if [[ $DO_BRAND == 1 ]]; then
+    SET_ARGS=(--set "app_name=$BRAND_NAME" --set "app_launcher_name=$LAUNCHER_NAME")
+  fi
+  MAN_ARG=()
+  [[ -f "$REPO_DIR/zmusic/patches.json" ]] || MAN_ARG=(--no-manifest)
+  python3 "$REPO_DIR/scripts/apply-patches.py" "$PROJ" "${MAN_ARG[@]}" \
+    "${SET_ARGS[@]}" --report "$OUT/patches-report.json" \
+    || fail "patch application failed — refusing to build"
 else
-  log "branding skipped"
+  log "no patches to apply"
 fi
 
 # -------------------------------------------------------------- 3) build

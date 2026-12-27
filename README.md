@@ -38,9 +38,10 @@ decompiled/
 
 الخادمان مربوطان في [`.mcp.json`](.mcp.json) وتفاصيلهما وفوائدهما في [`docs/MCP.md`](docs/MCP.md).
 
-**فرع البناء المحلي (zMusic):** `scripts/build-zmusic.sh --name "zMusic"` يشغّل الدورة
-الكاملة decode → rebrand → build → zipalign → sign → verify في ~80 ثانية. الخرائط
-والقيود وتفاصيل التوقيع في [`docs/ZMUSIC.md`](docs/ZMUSIC.md).
+**عمل zMusic (بناء محلي متراكم):** كل تعديل يُكتب كقاعدة في `zmusic/patches.json`
+ثم `bash scripts/build-zmusic.sh --name "zMusic" --clean` يشغّل الدورة الكاملة
+fetch → decode → patches → build → zipalign → sign → verify في ~80 ثانية، ويرفض
+البناء لو لم تُطابق أي قاعدة. الخرائط والتوقيع والقيود في [`docs/ZMUSIC.md`](docs/ZMUSIC.md).
 
 **مهم:** في REA 6.7.0 أوامر Android تستخدم موفّر `jadx-headless-mcp`؛ هي ليست أوامر DEX مباشرة بلا Java. كما أن أعلامها هي `--format` و `--overload-index` و `--method-name`، وليس `--detail` أو `--limit` أو `--evidence_output`.
 

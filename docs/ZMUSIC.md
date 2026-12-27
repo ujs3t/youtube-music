@@ -48,17 +48,62 @@ MediaBrowser/Auto/Waze، FileProvider، والنوافذ العائمة). الا
 
 ## 2. خط البناء الجاهز (مُختبَر)
 
+القرارات المتفق عليها: **نفس الباكدج** (zMusic يستبدل الأصلي)، **بناء محلي**،
+وتعديلات **متراكمة حبة حبة**.
+
+### 2a. نظام الرقع التراكمي — قلب العمل
+
+الـsandbox يمسح كل ما ليس في Git بين الجلسات (بما فيه المشروع المفكوك). لذلك
+**لا نعدّل شجرة `artifacts/` يدويًا أبدًا**؛ كل تعديل يُكتب كقاعدة في
+`zmusic/patches.json` (ملف ملتزَم)، والبناء يعيد تركيب كل شيء من الصفر:
+
 ```bash
-bash scripts/setup-mcp.sh                 # أدوات MCP + Java + apktool (once per sandbox reset)
+bash scripts/setup-mcp.sh                     # أدوات MCP + Java + apktool (بعد كل مسح)
 bash scripts/build-zmusic.sh --name "zMusic" --clean
 ```
 
-ما يفعله `scripts/build-zmusic.sh`:
-`apktool d` → `scripts/brand.py` (سطور النصوص + الأيقونات) → `apktool b` →
-`scripts/zipalign.py -p -c 4` → `apksigner sign (v2+v3)` → `apksigner verify` →
-`apktool d -s` على الناتج والتأكد من `app_name` → تقرير `artifacts/zmusic/BUILD.json`.
+أنواع القواعد (`scripts/apply-patches.py`):
 
-نتيجة آخر تشغيل فعلي (80 ثانية، من الصفر):
+| المفتاح | الاستخدام | مثال |
+|---|---|---|
+| `strings` | تغيير **سطر موجود** في `res/values/strings.xml` | `{"app_name": "zMusic"}` |
+| `sweeps` | استبدال نص حرفي عبر ملفات القيم | `{"old":"YouTube Music","new":"zMusic","min_count":1}` |
+| `colors` | تجاوز قيمة `<color name=…>` موجودة | `{"name":"yt_red","value":"#ff2b2b2b"}` |
+| `files` | استبدال ملفات من `zmusic/files/**` (أيقونات، صور، xml) | `{"src":"files/res/mipmap-xxhdpi/ic_launcher_release.png","dest":"res/mipmap-xxhdpi/ic_launcher_release.png"}` |
+| `smali` | find/replace دقيق بعدد تطابق معلن — **وهي آلية المزايا** | `{"file":"smali/…/Foo.smali","find":"…","replace":"…","expect":1,"id":"…"}` |
+| `remove` | حذف ملف/مجلد (يتطلّب `"confirm": true`) | |
+
+قواعد الأمان التي تجعل النتيجة موثوقة:
+- **لا صمت**: أي قاعدة لا تطابق شيئًا ⇒ فشل بخروج 1 وإيقاف البناء. لا يمكن أن يُبنى
+  APK ناقص الرقعة دون أن تلاحظ. (اختُبر بقاعدة smali وهمية → `✗ 0 matches`، exit 1)
+- **idempotent**: القاعدة المطبّقة مسبقًا تُعلَّم `already-applied` بدل أن تتكرر أو تفشل.
+- **لا معرّفات جديدة**: لا نضيف `<color>`/`<string>` جددًا لأن ذلك يزيح المعرّفات في
+  `public.xml` ويكسر ثوابت smali التي تشير إليها.
+- **تحذير `versionName`**: لا تغيّره في `yml` — YTM يرسله إلى جوجل كإصدار العميل،
+  وتغييره قد يغيّر سلوك الـAPI.
+
+### 2b. دورة البناء الكاملة
+
+`fetch-base-apk.sh` (مع تحقق SHA-256) → `apktool d` → `apply-patches.py` →
+`apktool b` → `zipalign.py -p -c 4` → `apksigner sign (v2+v3)` → `apksigner verify` →
+`apktool d -s` على الناتج والتأكد من `app_name`/الحزمة → `artifacts/zmusic/BUILD.json`.
+
+نتيجة آخر تشغيل فعلي (82 ثانية، من الصفر، بعد مسح البيئة):
+
+```text
+✓ [string] app_name — YouTube Music -> zMusic
+✓ [string] app_launcher_name — YT Music -> zMusic
+✓ [sweep] YouTube Music -> zMusic — 30 hits in 1 file
+✓ aligned: remaining_misaligned=0   .so offsets%4096 = [0]
+✓ Verifies (v3 true)  cert DN = CN=zMusic   (نفس البصمة 4a73113e… عبر البناءات)
+✓ manifest: package=com.google.android.apps.youtube.music  app_name=zMusic
+```
+
+بصمة الشهادة ثابتة لأن `tools/zmusic.keystore` يُعاد استخدامه ⇒ **التحديث فوق
+النسخة السابقة يشتغل**. لو ضاع المفتاح تفقد إمكانية التحديث (انظر §4).
+
+> `scripts/brand.py` تبقى أداة سريعة لتجربة اسم/أيقونة على مشروع مفكوك، لكن العمل
+> الدائم يذهب إلى `zmusic/patches.json`.
 
 ```text
 ✓ aligned: entries=2945 remaining_misaligned=0   .so offsets%4096 = [0]
@@ -80,13 +125,19 @@ bash scripts/build-zmusic.sh --name "zMusic" --clean
   (`res/anim/abc_fade_in.xml`)؛ هذا سلوك apktool ولا يؤثر على العمل.
 - يُفقد `stamp-cert-sha256` (SourceStamp الخاص بجوجل) — غير مؤثر على التثبيت.
 
-## 3. ما أحتاجه منك للبدء (الأسئلة في الرد)
+## 3. حالات العمل وحلقة التعديل
 
-1. نطاق «تصميم مختلف»: ألوان + أيقونة + اسم فقط؟ أم خطوط وlayouts وشاشات كاملة؟
-2. قائمة المزايا المطلوبة بالاسم (تشغيل بالخلفية؟PIP؟ إخفاء الإعلانات؟ جودة ثابتة؟…)
-   — لأن كل ميزة = موقع smali مختلف ولها تقييم خطر مختلف.
-3. هل تريد التعايش مع تطبيق YouTube Music الأصلي على نفس الجهاز؟
-4. كيف تريد توزيع البناء: محلي فقط، أم workflow على GitHub Actions؟
+القرارات المثبّتة: نفس الباكدج ⇒ zMusic **يستبدل** الأصلي (يتطلب `adb uninstall` أول
+مرة)، البناء **محلي**، والأسلوب **تراكمي**.
+
+حلقة كل طلب:
+1. أضيف قاعدة إلى `zmusic/patches.json` (وأضع الملفات البديلة في `zmusic/files/` إن لزم).
+2. `bash scripts/build-zmusic.sh --clean` → يرفض البناء لو لم تُطابق القاعدة شيئًا.
+3. أراجع `artifacts/zmusic/patches-report.json` + `BUILD.json` (بصمة SHA-256 للناتج).
+4. أثبّت على جهازك: `adb install -r artifacts/zmusic/zMusic-signed.apk`.
+
+> **الخطوة 4 هي الفجوة الحقيقية**: لا جهاز في هذه البيئة، فكل ما أضمنه هو البنية
+> والتوقيع والمحاذاة والمورد المعدّل. السلوك النهائي يحتاج تشغيلك على الهاتف.
 
 ## 4. التوقيع الآمن — ما تم ضبطه
 

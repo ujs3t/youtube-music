@@ -1,0 +1,27 @@
+{
+  "_read": "سجلّ تعديلات zMusic. تراكمي وقابل لإعادة الإنتاج — اقرأ رأس scripts/apply-patches.py. أي قاعدة لا تطابق شيئًا تُفشل البناء بدل أن تمرّ بصمت.",
+  "_rules_guide": {
+    "strings": "value of an EXISTING resource string (no new IDs are ever created)",
+    "sweeps": "literal text replacement across res/values*/strings.xml",
+    "colors": "override an EXISTING <color name=...> value",
+    "files": "replace files from zmusic/files/** (icons, images, xml)",
+    "smali": "exact find/replace with expect count — the mechanism for real features",
+    "yml": "apktool.yml keys. WARNING: do not change versionName — YTM sends it to Google as the client version"
+  },
+  "strings": {
+    "app_name": "zMusic",
+    "app_launcher_name": "zMusic"
+  },
+  "sweeps": [
+    {
+      "old": "YouTube Music",
+      "new": "zMusic",
+      "glob": "res/values*/strings.xml",
+      "min_count": 1
+    }
+  ],
+  "colors": [],
+  "files": [],
+  "smali": [],
+  "remove": []
+}
