@@ -16,6 +16,10 @@ on:
         description: "Optional Decompile run ID whose decompiled-sources artifact should be used"
         required: false
         default: ""
+      apply_liquid_glass:
+        description: "Apply the scoped mini-player/bottom-navigation Liquid Glass patch"
+        required: false
+        default: "true"
 
 permissions:
   contents: read
@@ -36,6 +40,14 @@ jobs:
           sparse-checkout: |
             apktool-out
             decompiled/apktool-out
+
+      - name: Checkout Liquid Glass patch
+        if: ${{ inputs.apply_liquid_glass == 'true' }}
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          path: liquid-glass-patch
+          fetch-depth: 1
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -83,6 +95,14 @@ jobs:
           fi
           echo "SRC=$SRC" >> "$GITHUB_ENV"
           ls "$SRC"
+
+      - name: Apply Liquid Glass patch
+        if: ${{ inputs.apply_liquid_glass == 'true' }}
+        run: |
+          set -euo pipefail
+          PATCH_FILE="$GITHUB_WORKSPACE/liquid-glass-patch/patches/liquid-glass.patch"
+          patch -d "$SRC" -p2 --dry-run < "$PATCH_FILE"
+          patch -d "$SRC" -p2 < "$PATCH_FILE"
 
       - name: Rebuild with apktool
         run: |
