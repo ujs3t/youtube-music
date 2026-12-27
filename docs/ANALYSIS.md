@@ -119,3 +119,4 @@ YouTube.Music_9.51.51.apks (80 MB total)
 | التاريخ | المصدر | النتيجة |
 |---|---|---|
 | 2026-12-26 | `decompiled:apktool-out` عبر run `51992316552` | نجح apktool + zipalign + debug signing + `apksigner verify`; Artifact `rebuilt-apk`. لم يُختبر على جهاز. |
+| 2026-12-27 | `decompiled:apktool-out` + `apks/` عبر run `52111793486` | نجح دمج `split_config.ar.apk` و`split_config.xhdpi.apk` مع base باستخدام APKEditor، ثم zipalign + debug signing + `apksigner verify`. تحقق `aapt2` من عدم وجود split requirements، وتحقق ZIP من تخزين `resources.arsc` والمكتبات Native. Artifact `rebuilt-apk` المعرّف `17976917757`. لم يُثبّت أو يُشغّل على جهاز فعلي. |

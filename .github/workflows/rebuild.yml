@@ -1,9 +1,11 @@
 name: Rebuild APK
 
-# Rebuild and debug-sign an APK from apktool-decoded smali/resources.
+# Rebuild and debug-sign a standalone APK from apktool-decoded smali/resources.
 # By default the sources are read from the top-level apktool-out/ directory
 # on the `decompiled` data branch. A previous decompiled-sources artifact can
-# be used instead by supplying its Decompile workflow run ID.
+# be used instead by supplying its Decompile workflow run ID. Original Arabic
+# and xhdpi configuration splits are merged before signing so the base APK's
+# split requirements do not make the result uninstallable on its own.
 
 on:
   workflow_dispatch:
