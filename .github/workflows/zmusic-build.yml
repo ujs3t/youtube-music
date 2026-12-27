@@ -1,0 +1,137 @@
+name: zMusic Build
+
+# Reproducible zMusic artifact for phone download: same patch system as local
+# builds (zmusic/patches.json + zmusic/files/), but with real apktool 3.0.1 and
+# Android build-tools. The run page then exposes a download link.
+#
+# Identity note: never commit or upload a signing key from CI. For a stable
+# upgrade path, set repo secrets ZMUSIC_KEYSTORE_B64 + ZMUSIC_KEYPASS once;
+# without them each run uses a throwaway key (uninstall between installs).
+
+on:
+  workflow_dispatch:
+    inputs:
+      brand_name:
+        description: "App display name"
+        default: "zMusic"
+        required: true
+      apktool_version:
+        description: "apktool version"
+        default: "3.0.1"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zmusic-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      BRAND: ${{ inputs.brand_name }}
+      APKTOOL_V: ${{ inputs.apktool_version }}
+      KS_B64: ${{ secrets.ZMUSIC_KEYSTORE_B64 }}
+      KS_PASS_SECRET: ${{ secrets.ZMUSIC_KEYPASS }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install apktool
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/apktool.jar \
+            "https://github.com/iBotPeaches/Apktool/releases/download/v${APKTOOL_V}/apktool_${APKTOOL_V}.jar"
+          printf '#!/bin/sh\nexec java -Xmx4g -jar /tmp/apktool.jar "$@"\n' | sudo tee /usr/local/bin/apktool >/dev/null
+          sudo chmod +x /usr/local/bin/apktool
+          apktool --version
+
+      - name: Fetch verified base.apk
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/fetch-base-apk.sh tools/base.apk
+
+      - name: Decode
+        run: apktool d -f -o work/base tools/base.apk
+
+      - name: Apply zmusic patches
+        run: |
+          set -euo pipefail
+          python3 scripts/apply-patches.py work/base \
+            --set "app_name=${BRAND}" --set "app_launcher_name=${BRAND}" \
+            --report work/patches-report.json
+
+      - name: Build
+        run: apktool b work/base -o work/${BRAND}-unsigned.apk
+
+      - name: Align
+        run: |
+          set -euo pipefail
+          ZA=$(ls "${ANDROID_HOME}"/build-tools/*/zipalign 2>/dev/null | sort -V | tail -1 || true)
+          if [ -n "$ZA" ]; then
+            echo "using platform zipalign: $ZA"
+            "$ZA" -f -p 4 "work/${BRAND}-unsigned.apk" "work/${BRAND}-aligned.apk"
+          else
+            echo "platform zipalign unavailable -> scripts/zipalign.py"
+            python3 scripts/zipalign.py -p -c 4 -f "work/${BRAND}-unsigned.apk" "work/${BRAND}-aligned.apk"
+          fi
+          python3 scripts/zipalign.py -p -c 4 -v "work/${BRAND}-aligned.apk"
+
+      - name: Sign
+        run: |
+          set -euo pipefail
+          mkdir -p work
+          if [ -n "${KS_B64}" ]; then
+            echo "reusing ZMUSIC_KEYSTORE_B64 secret -> stable signing identity"
+            printf '%s' "${KS_B64}" | base64 -d > work/zmusic.keystore
+            KS_PASS="${KS_PASS_SECRET}"
+          else
+            echo "no keystore secret -> generating an EPHEMERAL key for this run only"
+            KS_PASS=$(head -c 32 /dev/urandom | base64 | tr -d '/+=' | cut -c1-28)
+            keytool -genkeypair -keystore work/zmusic.keystore -alias zmusic \
+              -keyalg RSA -keysize 4096 -sigalg SHA256withRSA -validity 10000 \
+              -storepass "$KS_PASS" -keypass "$KS_PASS" \
+              -dname "CN=${BRAND}, OU=Private Build, O=${BRAND}"
+          fi
+          P1=$(mktemp); P2=$(mktemp); printf '%s' "$KS_PASS" > "$P1"; printf '%s' "$KS_PASS" > "$P2"
+          AS=$(ls "${ANDROID_HOME}"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1 || echo tools/bin/apksigner)
+          "$AS" sign --ks work/zmusic.keystore --ks-key-alias zmusic \
+            --ks-pass file:"$P1" --key-pass file:"$P2" \
+            --v2-signing-enabled true --v3-signing-enabled true \
+            --out "work/${BRAND}-signed.apk" "work/${BRAND}-aligned.apk"
+          shred -u "$P1" "$P2"; unset KS_PASS
+
+      - name: Verify
+        run: |
+          set -euo pipefail
+          AS=$(ls "${ANDROID_HOME}"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1 || echo tools/bin/apksigner)
+          "$AS" verify --verbose --print-certs "work/${BRAND}-signed.apk"
+          sha256sum "work/${BRAND}-signed.apk" | tee work/APK-SHA256.txt
+          ls -l work/*.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BRAND }}-signed-apk
+          path: |
+            work/*.apk
+            work/APK-SHA256.txt
+            work/patches-report.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Where to download
+        run: |
+          echo "APK artifact:  ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          echo "Direct (browser, needs GitHub login):"
+          echo "  ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts/${ARTIFACT_ID:-<id>}"
