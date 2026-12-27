@@ -38,6 +38,10 @@ decompiled/
 
 الخادمان مربوطان في [`.mcp.json`](.mcp.json) وتفاصيلهما وفوائدهما في [`docs/MCP.md`](docs/MCP.md).
 
+**فرع البناء المحلي (zMusic):** `scripts/build-zmusic.sh --name "zMusic"` يشغّل الدورة
+الكاملة decode → rebrand → build → zipalign → sign → verify في ~80 ثانية. الخرائط
+والقيود وتفاصيل التوقيع في [`docs/ZMUSIC.md`](docs/ZMUSIC.md).
+
 **مهم:** في REA 6.7.0 أوامر Android تستخدم موفّر `jadx-headless-mcp`؛ هي ليست أوامر DEX مباشرة بلا Java. كما أن أعلامها هي `--format` و `--overload-index` و `--method-name`، وليس `--detail` أو `--limit` أو `--evidence_output`.
 
 الافتراضي في REA هو مهلة 120 ثانية وقد لا تكفي لتحميل هذه الحزمة. لذلك يضبط `scripts/run-rea.sh` الذاكرة إلى 4096MiB والمهلة إلى 600000ms عبر إعدادات REA الأصلية. لتغييرهما:

@@ -152,6 +152,10 @@ decompiled/
 | `scripts/mcp-probe.py` | عميل MCP عبر stdio: handshake و`tools/list` و`tools/call` لأي خادم في `.mcp.json` |
 | `docs/MCP.md` | أدوات كل خادم، فائدته، النتائج الموثقة، والقيود المحلية |
 | `tools/bin/apktool` | غلاف apktool: Java من `jdk4py` + JAR من `tools/vendor` (على PATH عبر `.mcp.json`) |
+| `scripts/brand.py` | حقن إعادة العلامة على مشروع apktool (نصوص/أيقونات) بدون لمس معرّفات الموارد |
+| `scripts/build-zmusic.sh` | خط كامل: decode → brand → build → zipalign → sign → verify → `BUILD.json` |
+| `scripts/zipalign.py` | محاذاة ZIP بـPython (`.so` على 4096 لـ`extractNativeLibs=false`) لأن build-tools غير متوفرة |
+| `docs/ZMUSIC.md` | خريطة أسطح التعديل لـzMusic + قواعد البناء والتوقيع الآمن والمخاطر |
 | `.github/workflows/decompile.yml` | الفكّ الكامل والنشر على `decompiled` ورفع Artifacts |
 | `.github/workflows/analyze.yml` | عملية REA عند الطلب ورفع نتيجتها |
 | `.github/workflows/rebuild.yml` | إعادة بناء مصدر `apktool-out` وتوقيعه ورفع APK |
