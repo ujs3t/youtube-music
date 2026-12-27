@@ -83,7 +83,7 @@ apks/split_config.ar.apk      ≈ 249 KB
 apks/split_config.xhdpi.apk   ≈ 433 KB
 ```
 
-التحليل والفكّ الأساسيان تمّا على `base.apk`. ملفات splits محفوظة لكنها لم تُفكّ كل واحدة بمسار apktool/jadx مستقل. workflow إعادة البناء يدمج الآن `split_config.ar.apk` و`split_config.xhdpi.apk` مع base باستخدام APKEditor قبل zipalign والتوقيع، لإنتاج APK standalone بدلاً من base غير مكتمل.
+التحليل والفكّ الأساسيان تمّا على `base.apk`. ملفات splits محفوظة لكنها لم تُفكّ كل واحدة بمسار apktool/jadx مستقل، ولم تُدمج مواردها في base APK عند إعادة البناء.
 
 ## 4. ماذا يوجد مرفوعاً على فرع `decompiled`؟
 
@@ -366,8 +366,8 @@ gh workflow run analyze.yml \
 
 - `source_ref`: الافتراضي `decompiled`؛ يجب أن يحتوي `apktool-out/apktool.yml`.
 - `decompile_run_id`: بديل لاختيار Artifact `decompiled-sources` من تشغيل سابق.
-- يبني بـapktool، ثم يدمج `split_config.ar.apk` و`split_config.xhdpi.apk` باستخدام APKEditor، ثم zipalign ويوقّع بمفتاح debug ويتحقق بـ`apksigner` و`aapt2` وفحص ZIP.
-- الناتج Artifact: `rebuilt-apk`، retention 90 يوماً؛ ملف standalone، وليس base APK منفرداً.
+- يبني بـapktool ثم zipalign ثم يوقّع بمفتاح debug ويتحقق بـ`apksigner`.
+- الناتج Artifact: `rebuilt-apk`، retention 90 يوماً.
 
 ```bash
 gh workflow run rebuild.yml \
@@ -389,7 +389,6 @@ gh workflow run rebuild.yml \
 | `51992627153` | REA method: success | فحص `MusicActivity.onCreate` |
 | `51992630032` | REA refs: success | تتبّع المراجع إلى `MusicActivity` |
 | `51992316552` | Rebuild: success | بناء وتوقيع وتحقّق؛ Artifact `rebuilt-apk` |
-| `52111793486` | Rebuild: success | دمج splits + standalone validation + signing؛ Artifact `17976917757` |
 
 روابط التشغيلات:
 `https://github.com/ujs3t/youtube-music/actions/runs/<RUN_ID>`
@@ -468,16 +467,16 @@ gh api repos/ujs3t/youtube-music/actions/runs/51993438157/jobs
 
 ### قيود الناتج المعاد بناؤه
 
-- الناتج standalone APK موقّع بمفتاح **debug**، ليس توقيع Google الأصلي وليس حزمة APKS مطابقة.
+- الناتج base APK موقّع بمفتاح **debug**، ليس توقيع Google الأصلي وليس حزمة APKS مطابقة.
 - اختلاف التوقيع قد يتطلب إزالة النسخة الأصلية قبل التثبيت، وقد يسبب فقدان بياناتها.
-- يدمج مسار Rebuild splits العربية وxhdpi فقط؛ أي splits أخرى في استخراج MT Manager قد تحتاج معالجة منفصلة.
-- لم يتم تثبيت الناتج أو تشغيله على جهاز/Emulator في العمل الموثق؛ نجاح البناء والتوقيع والفحوص Static ليس اختباراً وظيفياً.
+- قد تحتاج splits وموارد اللغة/الكثافة إلى معالجة إضافية.
+- لم يتم تثبيت الناتج أو تشغيله على جهاز/Emulator في العمل الموثق؛ نجاح البناء والتوقيع ليس اختباراً وظيفياً.
 
 ## 15. ما لم يتم إنجازه بعد
 
 - لا يوجد مشروع Android/Gradle أصلي قابل للتعديل كما لو كان source code لدى Google.
 - لم تُفكّ مكتبات `.so` إلى C/C++ أو يُحلّل سلوكها native.
-- لم تُفكّ كل split APK على حدة؛ دُمجت splits العربية وxhdpi فقط في مسار Rebuild، ولم تُدمج splits أخرى.
+- لم تُفكّ كل split APK على حدة ولم تُدمج splits في الناتج المعاد بناؤه.
 - بعض Assets وbinarypb وملفات Phenotype لم تُفكّ دلالياً بالكامل.
 - لم يتم dynamic analysis أو التقاط شبكة أو تشغيل التطبيق بحساب.
 - لم يتم التحقق من توقيع APK الأصلي بواسطة REA؛ الحقل الموثق `signature_verification: not_performed`.

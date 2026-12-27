@@ -1,11 +1,9 @@
 name: Rebuild APK
 
-# Rebuild and debug-sign a standalone APK from apktool-decoded smali/resources.
+# Rebuild and debug-sign an APK from apktool-decoded smali/resources.
 # By default the sources are read from the top-level apktool-out/ directory
 # on the `decompiled` data branch. A previous decompiled-sources artifact can
-# be used instead by supplying its Decompile workflow run ID. Original Arabic
-# and xhdpi configuration splits are merged before signing so the base APK's
-# split requirements do not make the result uninstallable on its own.
+# be used instead by supplying its Decompile workflow run ID.
 
 on:
   workflow_dispatch:
@@ -18,10 +16,6 @@ on:
         description: "Optional Decompile run ID whose decompiled-sources artifact should be used"
         required: false
         default: ""
-      apply_liquid_glass:
-        description: "Apply the scoped mini-player/bottom-navigation Liquid Glass patch"
-        required: false
-        default: "true"
 
 permissions:
   contents: read
@@ -42,16 +36,6 @@ jobs:
           sparse-checkout: |
             apktool-out
             decompiled/apktool-out
-            apks
-            decompiled/apks
-
-      - name: Checkout Liquid Glass patch
-        if: ${{ inputs.apply_liquid_glass == 'true' }}
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref_name }}
-          path: liquid-glass-patch
-          fetch-depth: 1
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -100,86 +84,11 @@ jobs:
           echo "SRC=$SRC" >> "$GITHUB_ENV"
           ls "$SRC"
 
-      - name: Apply Liquid Glass patch
-        if: ${{ inputs.apply_liquid_glass == 'true' }}
-        run: |
-          set -euo pipefail
-          PATCH_FILE="$GITHUB_WORKSPACE/liquid-glass-patch/patches/liquid-glass.patch"
-          patch -d "$SRC" -p2 --dry-run < "$PATCH_FILE"
-          patch -d "$SRC" -p2 < "$PATCH_FILE"
-
       - name: Rebuild with apktool
         run: |
           set -euo pipefail
-          mkdir -p build
-          set +e
-          apktool b "$SRC" -o build/rebuilt-unsigned.apk > build/apktool.log 2>&1
-          status=$?
-          set -e
-          if [ "$status" -ne 0 ]; then
-            tail -80 build/apktool.log | sed 's/^/::error::/'
-            exit "$status"
-          fi
+          apktool b "$SRC" -o build/rebuilt-unsigned.apk
           ls -lh build/
-
-      - name: Merge original configuration splits into a standalone APK
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          mkdir -p work/merge-input work/original-bundle
-
-          # The decoded base APK is not installable on its own when its manifest
-          # declares requiredSplitTypes. Keep the original Arabic and xhdpi
-          # configuration splits and merge their resource tables as well.
-          find_original_split() {
-            local name="$1"
-            local candidate
-            for candidate in \
-              "$PWD/apks/$name" \
-              "$PWD/decompiled/apks/$name"; do
-              if [ -f "$candidate" ]; then
-                printf '%s\n' "$candidate"
-                return 0
-              fi
-            done
-            if [ -d work/original-bundle/extracted ]; then
-              candidate="$(find work/original-bundle/extracted -type f -name "$name" -print -quit)"
-              if [ -n "$candidate" ]; then
-                printf '%s\n' "$candidate"
-                return 0
-              fi
-            fi
-            return 1
-          }
-
-          if ! find_original_split split_config.xhdpi.apk >/dev/null || \
-             ! find_original_split split_config.ar.apk >/dev/null; then
-            # This fallback is used when decompile_run_id supplied only the
-            # decoded sources artifact rather than the original apks/ directory.
-            gh release download hahahhaha \
-              --repo "$GITHUB_REPOSITORY" \
-              --pattern YouTube.Music_9.51.51.apks \
-              --output work/original-bundle/YouTube.Music_9.51.51.apks
-            unzip -q work/original-bundle/YouTube.Music_9.51.51.apks \
-              -d work/original-bundle/extracted
-          fi
-
-          XHDPI="$(find_original_split split_config.xhdpi.apk)"
-          AR="$(find_original_split split_config.ar.apk)"
-          cp build/rebuilt-unsigned.apk work/merge-input/base.apk
-          cp "$XHDPI" work/merge-input/split_config.xhdpi.apk
-          cp "$AR" work/merge-input/split_config.ar.apk
-
-          curl -fsSL --retry 3 -o /tmp/APKEditor.jar \
-            https://github.com/REAndroid/APKEditor/releases/download/V1.4.9/APKEditor-1.4.9.jar
-          java -Xmx4g -jar /tmp/APKEditor.jar m \
-            -i work/merge-input \
-            -o build/rebuilt-merged-unsigned.apk \
-            -clean-meta -validate-modules -extractNativeLibs false \
-            2>&1 | tee build/apkeditor-merge.log
-          test -s build/rebuilt-merged-unsigned.apk
-          ls -lh build/rebuilt-unsigned.apk build/rebuilt-merged-unsigned.apk
 
       - name: Zipalign + sign (debug keystore)
         run: |
@@ -190,38 +99,12 @@ jobs:
             -keystore debug.keystore -storepass android -keypass android \
             -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US" 2>/dev/null
-          "$BUILD_TOOLS/zipalign" -p -f 4 build/rebuilt-merged-unsigned.apk build/rebuilt-aligned.apk
+          "$BUILD_TOOLS/zipalign" -p -f 4 build/rebuilt-unsigned.apk build/rebuilt-aligned.apk
           "$BUILD_TOOLS/apksigner" sign \
             --ks debug.keystore --ks-pass pass:android --key-pass pass:android \
             --out build/YouTubeMusic-rebuilt.apk build/rebuilt-aligned.apk
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs build/YouTubeMusic-rebuilt.apk
           ls -lh build/
-
-      - name: Validate standalone package
-        run: |
-          set -euo pipefail
-          BUILD_TOOLS="$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -1)"
-          "$BUILD_TOOLS/aapt2" dump xmltree build/YouTubeMusic-rebuilt.apk \
-            --file AndroidManifest.xml > build/final-manifest.txt
-          if grep -E 'requiredSplitTypes|splitTypes|isSplitRequired|com[.]android[.]vending[.]splits' \
-            build/final-manifest.txt; then
-            echo "::error::The final APK still declares split requirements."
-            exit 1
-          fi
-          "$BUILD_TOOLS/aapt2" dump badging build/YouTubeMusic-rebuilt.apk \
-            | head -20
-          python3 - <<'PY'
-          from zipfile import ZipFile, ZIP_STORED
-          path = 'build/YouTubeMusic-rebuilt.apk'
-          with ZipFile(path) as apk:
-              infos = apk.infolist()
-              libs = [i for i in infos if i.filename.startswith('lib/') and i.filename.endswith('.so')]
-              arsc = apk.getinfo('resources.arsc')
-              assert libs, 'No native libraries found'
-              assert all(i.compress_type == ZIP_STORED for i in libs), 'Native libraries must be stored uncompressed'
-              assert arsc.compress_type == ZIP_STORED, 'resources.arsc must be stored uncompressed'
-              print(f'Validated {len(infos)} APK entries, {len(libs)} stored native libraries, and stored resources.arsc')
-          PY
 
       - name: Upload rebuilt APK
         uses: actions/upload-artifact@v4

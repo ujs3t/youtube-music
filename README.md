@@ -79,7 +79,7 @@ tools/venv/bin/pip install androguard
 |---|---|
 | **Decompile APKS** | تنزيل APKS أو استخدام `tools/*.apks`، ثم apktool + jadx + REA + androguard، والنشر على `decompiled` ورفع Artifacts |
 | **REA Analysis** | عملية عند الطلب: `package` أو `classes` أو `class` أو `method` أو `refs` |
-| **Rebuild APK** | إعادة بناء `apktool-out` ودمج splits العربية وxhdpi ثم توقيعه بمفتاح debug؛ المصدر الافتراضي هو فرع `decompiled` |
+| **Rebuild APK** | إعادة بناء `apktool-out` وتوقيعه بمفتاح debug؛ المصدر الافتراضي هو فرع `decompiled` |
 
 في **REA Analysis**:
 - `query`: اسم الكلاس الكامل، أو substring لحالة `classes`.
@@ -130,7 +130,7 @@ tools/venv/bin/python scripts/analyze.py work/base.apk --class com.example.SomeC
 5. يمكن بدلاً من ذلك إدخال `decompile_run_id` لاستخدام Artifact باسم `decompiled-sources`.
 6. حمّل `rebuilt-apk` من Artifacts. محلياً يمكن استخدام `./scripts/rebuild.sh /path/to/apktool-out` بعد تثبيت Android build-tools.
 
-> إعادة البناء هنا تنتج **APK standalone موقّعاً بمفتاح debug** بعد دمج `split_config.ar.apk` و`split_config.xhdpi.apk` مع base باستخدام APKEditor؛ وليس حزمة APKS مطابقة بتوقيع Google. اختلاف التوقيع يمنع التثبيت فوق النسخة الأصلية دون إزالتها، وقد يمسح ذلك بيانات التطبيق. لم يتم تثبيت الناتج أو تشغيله على جهاز فعلي؛ اختبر على نسخة مخصصة للتحليل واحتفظ بنسخة احتياطية.
+> إعادة البناء هنا تنتج **base APK موقّعاً بمفتاح debug**، وليس حزمة APKS مطابقة بتوقيع Google. اختلاف التوقيع يمنع التثبيت فوق النسخة الأصلية دون إزالتها، وقد تحتاج split resources إلى معالجة إضافية. اختبر على جهاز/نسخة مخصصة للتحليل واحتفظ بنسخة احتياطية.
 
 ## نتائج التحليل الأولية
 
