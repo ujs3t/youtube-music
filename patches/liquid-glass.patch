@@ -302,12 +302,12 @@
 +    if-nez p1, :cond_pressed
 +    const/high16 v1, 0x3f80
 +    const/high16 v2, 0x3f80
-+    const-wide/32 v3, 0x12c
++    const-wide/16 v3, 0x12c
 +    goto :cond_apply
 +    :cond_pressed
 +    const/high16 v1, 0x3f70
 +    const/high16 v2, 0x3f70
-+    const-wide/32 v3, 0x96
++    const-wide/16 v3, 0x96
 +    :cond_apply
 +    invoke-virtual {v0, v1}, Landroid/view/ViewPropertyAnimator;->scaleX(F)Landroid/view/ViewPropertyAnimator;
 +    move-result-object v0

@@ -107,7 +107,15 @@ jobs:
       - name: Rebuild with apktool
         run: |
           set -euo pipefail
-          apktool b "$SRC" -o build/rebuilt-unsigned.apk
+          mkdir -p build
+          set +e
+          apktool b "$SRC" -o build/rebuilt-unsigned.apk > build/apktool.log 2>&1
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ]; then
+            tail -80 build/apktool.log | sed 's/^/::error::/'
+            exit "$status"
+          fi
           ls -lh build/
 
       - name: Zipalign + sign (debug keystore)
