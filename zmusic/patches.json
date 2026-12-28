@@ -59,5 +59,12 @@
     }
   ],
   "smali": [],
+  "manifest_remove_attrs": [
+    {
+      "attr": "android:requiredSplitTypes",
+      "expect": 1,
+      "reason": "base.apk جاء من App Bundle ويحمل requiredSplitTypes=\"base__density\"، لذا مديرك الحزم يرفض تثبيت base وحده (INSTALL_FAILED_MISSING_SPLIT) وتظهر رسالة «غير متوافق مع هاتفك». الـsplit كان يحتوي بدائل صور للكثافة فقط، لا كود مطلوب."
+    }
+  ],
   "remove": []
 }

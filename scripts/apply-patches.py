@@ -223,6 +223,46 @@ class Engine:
             self.record("smali", pid, "applied",
                         f"{n} occurrence(s) in {os.path.relpath(path, self.project)}")
 
+    # ---------------------------------------------------------- manifest attrs
+    def manifest(self):
+        """Remove framework attributes from AndroidManifest.xml.
+
+        Real use: base.apk ships android:requiredSplitTypes="base__density" because it
+        comes from an App Bundle, so PackageManager refuses a base-only install
+        (INSTALL_FAILED_MISSING_SPLIT -> Android shows "not compatible with your
+        phone"). Dropping that attribute makes the rebuilt base self-contained; the
+        density split only held alternate bitmaps, not required code.
+        """
+        path = os.path.join(self.project, "AndroidManifest.xml")
+        rules = self.m.get("manifest_remove_attrs") or []
+        if not rules:
+            return
+        if not os.path.exists(path):
+            self.errors.append("AndroidManifest.xml missing")
+            return
+        src = open(path, encoding="utf-8").read()
+        orig = src
+        for rule in rules:
+            attr = rule["attr"]
+            expect = int(rule.get("expect", 1))
+            pat = re.compile(r'\s*%s="[^"]*"' % re.escape(attr))
+            n = len(pat.findall(src))
+            if n == 0:
+                if rule.get("idempotent", True) and attr not in src:
+                    self.record("manifest", attr, "already-applied")
+                    continue
+                self.errors.append(f"manifest attr {attr!r} not found (expected {expect})")
+                self.record("manifest", attr, "failed", "0 matches")
+                continue
+            if n != expect and not rule.get("allow_multi"):
+                self.errors.append(f"manifest attr {attr!r} matched {n}, expected {expect}")
+                self.record("manifest", attr, "failed", f"{n} != {expect}")
+                continue
+            src = pat.sub("", src)
+            self.record("manifest", attr, "applied", f"removed {n} occurrence(s)")
+        if src != orig and not self.dry:
+            open(path, "w", encoding="utf-8").write(src)
+
     # -------------------------------------------------------------------- yml
     def yml(self):
         for key, value in (self.m.get("yml") or {}).items():
@@ -264,7 +304,7 @@ class Engine:
             self.record("remove", rule["path"], "applied", "deleted")
 
     def run(self):
-        for step in ("strings", "colors", "sweeps", "files", "smali", "yml", "remove"):
+        for step in ("strings", "colors", "sweeps", "files", "smali", "manifest", "yml", "remove"):
             getattr(self, step)()
         return self.errors, self.results
 
